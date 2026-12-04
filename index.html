@@ -1471,7 +1471,7 @@
 
         function openExternalPaySite() {
             tgHaptic('impact', 'medium');
-            const payUrl = `${API_URL}/pay/?user_id=${userId || ''}`;
+            const payUrl = `https://neuropay-theta.vercel.app/?user_id=${userId || ''}`;
             if (tg && typeof tg.openLink === 'function') {
                 tg.openLink(payUrl);
             } else {
