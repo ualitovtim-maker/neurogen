@@ -29,6 +29,7 @@
         setTimeout(tgInit, 500);
     </script>
     <script src="tailwind.js"></script>
+    <script src="tgs-player.js" defer></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
@@ -39,42 +40,107 @@
             --content-safe-top: 0px;
             --gold-main: #D4AF37;
             --gold-light: #EAD9B7;
-            --gold-dark: #9E7B1E;
-            --text-dark: #2C2217;
-            --text-muted: #7C7368;
+            --deep-gold: #C99A4A;
+            --gold-dark: #8C6419;
+            --pearl-bg: #F7F3EF;
+            --white-bg: #FFFFFF;
+            --gray-muted: #8A8A8A;
+            --text-dark: #2A2116;
+            --text-muted: #756A5D;
         }
         
         html, body {
             margin: 0; padding: 0;
             width: 100%; height: 100%;
-            background-color: #FDFBF7;
+            background-color: #F7F3EF;
             overflow: hidden; 
         }
 
         body { 
             color: var(--text-dark); 
             font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background: linear-gradient(180deg, #FDFBF7 0%, #F5EFE4 100%);
+            background:
+                radial-gradient(ellipse 85% 55% at 50% -5%, rgba(255, 255, 255, 0.96) 0%, rgba(234, 217, 183, 0.35) 55%, transparent 85%),
+                linear-gradient(180deg, #FFFFFF 0%, #F7F3EF 52%, #EFE8DC 100%);
         }
 
-        .ambient-glow {
-            position: fixed; top: 15%; left: -15%; transform: translateY(-20%);
-            width: 95vw; height: 95vw; 
-            background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 65%);
-            z-index: -1; pointer-events: none;
-            animation: pulse-glow 6s ease-in-out infinite alternate;
+        /* Дорогой перламутровый фон с лучами света, волнами и живыми золотыми частицами на canvas */
+        .luxury-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
         }
 
-        .ambient-glow-2 {
-            position: fixed; bottom: -10%; right: -15%;
-            width: 85vw; height: 85vw; 
-            background: radial-gradient(circle, rgba(234, 217, 183, 0.55) 0%, transparent 65%);
-            z-index: -1; pointer-events: none;
+        .light-rays {
+            position: absolute;
+            top: -25%;
+            left: -15%;
+            width: 130%;
+            height: 75%;
+            background:
+                conic-gradient(from 165deg at 50% 0%,
+                    transparent 0deg,
+                    rgba(212, 175, 55, 0.14) 18deg,
+                    rgba(255, 255, 255, 0.72) 32deg,
+                    rgba(201, 154, 74, 0.12) 48deg,
+                    transparent 68deg,
+                    rgba(234, 217, 183, 0.28) 86deg,
+                    transparent 112deg
+                );
+            filter: blur(22px);
+            transform-origin: 50% 0%;
+            animation: raysSweep 11s ease-in-out infinite alternate;
         }
 
-        @keyframes pulse-glow {
-            0% { transform: translateY(-20%) scale(1); opacity: 0.7; }
-            100% { transform: translateY(-25%) scale(1.12); opacity: 1; }
+        @keyframes raysSweep {
+            0% { transform: rotate(-3deg) scale(1); opacity: 0.75; }
+            100% { transform: rotate(3.5deg) scale(1.06); opacity: 1; }
+        }
+
+        .pearl-wave-1 {
+            position: absolute;
+            top: 22%;
+            left: -20%;
+            width: 140%;
+            height: 260px;
+            border-radius: 45% 55% 40% 60%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.14), rgba(255, 255, 255, 0.65), rgba(201, 154, 74, 0.14), transparent);
+            filter: blur(18px);
+            transform: rotate(-8deg);
+            animation: waveFloatA 9s ease-in-out infinite alternate;
+        }
+
+        .pearl-wave-2 {
+            position: absolute;
+            bottom: 12%;
+            right: -20%;
+            width: 135%;
+            height: 240px;
+            border-radius: 60% 40% 55% 45%;
+            background: linear-gradient(270deg, transparent, rgba(234, 217, 183, 0.42), rgba(212, 175, 55, 0.16), transparent);
+            filter: blur(22px);
+            transform: rotate(7deg);
+            animation: waveFloatB 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes waveFloatA {
+            0% { transform: translate3d(-2%, 0, 0) rotate(-8deg); }
+            100% { transform: translate3d(2%, -14px, 0) rotate(-5deg); }
+        }
+
+        @keyframes waveFloatB {
+            0% { transform: translate3d(2%, 0, 0) rotate(7deg); }
+            100% { transform: translate3d(-2%, 14px, 0) rotate(10deg); }
+        }
+
+        #gold-particles-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         .screen { display: none; height: 100%; flex-direction: column; position: absolute; inset: 0; }
@@ -91,6 +157,36 @@
             position: relative; z-index: 10;
         }
 
+        /* Кнопка истории над кнопками фото и видео */
+        .top-history-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .history-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 6px 18px rgba(158, 123, 30, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+            color: var(--text-dark);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .history-pill-btn:active {
+            transform: scale(0.96);
+        }
+
         .header-row {
             display: flex; justify-content: space-between; align-items: center; width: 100%;
         }
@@ -99,18 +195,21 @@
             display: flex; align-items: center; gap: 8px; margin-left: auto;
         }
 
-        /* Переключатель Фото / Видео с эффектом Liquid Glass */
+        /* Контейнер Фото / Видео с максимально скруглёнными углами (pill) и liquid glass переходом */
         .liquid-segment {
             position: relative;
             display: flex;
             width: 100%;
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.48);
+            border-radius: 9999px;
             padding: 4px;
-            box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.8), 0 4px 16px rgba(166, 134, 52, 0.08);
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.9),
+                inset 0 -2px 5px rgba(201, 154, 74, 0.14),
+                0 8px 24px rgba(158, 123, 30, 0.12);
         }
 
         .liquid-thumb {
@@ -119,10 +218,13 @@
             bottom: 4px;
             left: 4px;
             width: calc(50% - 4px);
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(224, 188, 92, 0.92) 0%, rgba(198, 152, 40, 0.95) 100%);
-            box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.65), 0 4px 14px rgba(198, 152, 40, 0.32);
-            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(235, 204, 108, 0.96) 0%, rgba(212, 175, 55, 0.96) 52%, rgba(201, 154, 74, 0.98) 100%);
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.8),
+                inset 0 -2px 4px rgba(130, 92, 18, 0.28),
+                0 6px 18px rgba(201, 154, 74, 0.36);
+            transition: transform 0.42s cubic-bezier(0.22, 1.25, 0.36, 1);
             z-index: 1;
             pointer-events: none;
         }
@@ -136,46 +238,50 @@
             position: relative;
             z-index: 2;
             text-align: center;
-            padding: 9px 0;
+            padding: 10px 0;
             font-size: 13px;
             font-weight: 700;
             color: var(--text-muted);
             cursor: pointer;
-            transition: color 0.3s ease;
+            transition: color 0.28s ease, transform 0.25s ease;
             user-select: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            border-radius: 9999px;
         }
 
         .liquid-option.active {
             color: #FFFFFF;
+            text-shadow: 0 1px 2px rgba(110, 76, 12, 0.35);
         }
 
-        /* Второй переключатель: По своему запросу / По шаблону */
+        /* Переключатель По своему запросу / По шаблону с максимально скруглёнными углами */
         .sub-segment {
             position: relative;
             display: flex;
             width: 100%;
-            background: rgba(247, 244, 238, 0.9);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 14px;
-            padding: 3px;
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            border-radius: 9999px;
+            padding: 4px;
             margin-bottom: 14px;
+            box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.85), 0 6px 18px rgba(158, 123, 30, 0.08);
         }
 
         .sub-thumb {
             position: absolute;
-            top: 3px;
-            bottom: 3px;
-            left: 3px;
-            width: calc(50% - 3px);
-            border-radius: 11px;
-            background: #FFFFFF;
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            box-shadow: 0 3px 10px rgba(166, 134, 52, 0.12);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FBF5E8 100%);
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            box-shadow: 0 4px 12px rgba(201, 154, 74, 0.18), inset 0 1px 2px #FFFFFF;
+            transition: transform 0.38s cubic-bezier(0.22, 1.2, 0.36, 1);
             z-index: 1;
             pointer-events: none;
         }
@@ -189,18 +295,19 @@
             position: relative;
             z-index: 2;
             text-align: center;
-            padding: 8px 0;
+            padding: 9px 0;
             font-size: 12px;
             font-weight: 600;
             color: var(--text-muted);
             cursor: pointer;
             transition: color 0.25s ease;
             user-select: none;
+            border-radius: 9999px;
         }
 
         .sub-option.active {
-            color: #9E7B1E;
-            font-weight: 700;
+            color: var(--gold-dark);
+            font-weight: 800;
         }
         
         .content-area {
@@ -210,13 +317,13 @@
         }
 
         .glass-card { 
-            background: rgba(255, 255, 255, 0.85); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(212, 175, 55, 0.28); 
-            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.86); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.38); 
+            border-radius: 22px;
             padding: 16px; margin-bottom: 14px; 
-            box-shadow: 0 6px 20px rgba(166, 134, 52, 0.06);
+            box-shadow: 0 10px 28px rgba(158, 123, 30, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.95);
         }
 
         textarea { 
@@ -225,146 +332,149 @@
             font-size: 14px; font-weight: 500; min-height: 78px; 
             font-family: inherit;
         }
-        textarea::placeholder { color: #9C9286; font-weight: 400; }
+        textarea::placeholder { color: var(--gray-muted); font-weight: 400; }
 
         .format-selector { display: flex; gap: 8px; width: 100%; }
         .format-btn { 
-            flex: 1; background: rgba(255, 255, 255, 0.8); 
-            border: 1px solid rgba(212, 175, 55, 0.28); 
-            border-radius: 14px;
+            flex: 1; background: rgba(255, 255, 255, 0.84); 
+            border: 1px solid rgba(212, 175, 55, 0.35); 
+            border-radius: 18px;
             padding: 11px 0; text-align: center; font-size: 12px; font-weight: 600; 
-            transition: 0.2s; cursor: pointer; color: var(--text-muted);
+            transition: 0.22s; cursor: pointer; color: var(--text-muted);
+            box-shadow: 0 4px 12px rgba(158, 123, 30, 0.05);
         }
         .format-btn.active { 
-            background: linear-gradient(135deg, #D9B24C, #C69828); 
-            color: #FFFFFF; font-weight: 700; border-color: transparent;
-            box-shadow: 0 4px 14px rgba(198, 152, 40, 0.28);
+            background: linear-gradient(135deg, #DEC068 0%, #D4AF37 55%, #C99A4A 100%); 
+            color: #FFFFFF; font-weight: 700; border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 6px 18px rgba(201, 154, 74, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.6);
         }
         .format-icon { display: block; margin: 0 auto 6px; border: 2px solid currentColor; border-radius: 4px; }
 
         .upload-row { display: flex; gap: 12px; align-items: center; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
         .upload-btn {
-            width: 80px; height: 80px; border-radius: 18px; 
-            border: 1.5px dashed rgba(212, 175, 55, 0.65);
+            width: 82px; height: 82px; border-radius: 22px; 
+            border: 1.5px dashed rgba(201, 154, 74, 0.7);
             display: flex; align-items: center; justify-content: center; 
-            background: rgba(255, 255, 255, 0.7);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(247, 243, 239, 0.75));
             cursor: pointer; transition: 0.2s;
+            box-shadow: 0 6px 16px rgba(158, 123, 30, 0.07);
         }
         .upload-btn:active { transform: scale(0.95); }
         .img-thumb {
-            width: 80px; height: 80px; border-radius: 18px; 
+            width: 82px; height: 82px; border-radius: 22px; 
             border: 1.5px solid #D4AF37;
-            position: relative; overflow: hidden; background: #F7F4EE;
+            position: relative; overflow: hidden; background: #F7F3EF;
+            box-shadow: 0 6px 16px rgba(158, 123, 30, 0.12);
         }
         .img-thumb img, .img-thumb video { width: 100%; height: 100%; object-fit: cover; }
         
         .del-btn {
-            position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
-            border-radius: 8px; display: flex; align-items: center; justify-content: center;
-            color: #2C2217; font-size: 10px; font-weight: 700; cursor: pointer; 
-            background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(212, 175, 55, 0.4);
+            position: absolute; top: 5px; right: 5px; width: 22px; height: 22px;
+            border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+            color: var(--text-dark); font-size: 10px; font-weight: 800; cursor: pointer; 
+            background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(212, 175, 55, 0.5);
         }
 
-        /* Главная золотая кнопка действия по референсу */
         .main-btn { 
             width: 100%; font-size: 15px; font-weight: 700; 
-            border-radius: 999px;
+            border-radius: 9999px;
             padding: 16px; text-align: center; transition: 0.2s; margin-top: 8px; margin-bottom: 12px;
-            background: linear-gradient(135deg, #DEC068 0%, #C69828 100%); 
-            border: 1px solid rgba(255, 255, 255, 0.55); 
+            background: linear-gradient(135deg, #E2C572 0%, #D4AF37 50%, #C99A4A 100%); 
+            border: 1px solid rgba(255, 255, 255, 0.65); 
             color: #ffffff;
-            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.5), 0 6px 20px rgba(198, 152, 40, 0.35);
+            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.6), 0 8px 24px rgba(201, 154, 74, 0.38);
             display: flex; align-items: center; justify-content: center; gap: 8px;
             position: relative; z-index: 20; cursor: pointer;
         }
         .main-btn:active { 
             transform: scale(0.97); 
-            box-shadow: 0 3px 10px rgba(198, 152, 40, 0.25);
         }
         
-        /* Вторичная белая кнопка по референсу */
         .secondary-btn {
             width: 100%; font-size: 14px; font-weight: 600; 
-            border-radius: 999px; padding: 14px 16px; 
+            border-radius: 9999px; padding: 14px 16px; 
             text-align: center; transition: 0.2s; 
-            background: #FFFFFF;
-            border: 1px solid rgba(212, 175, 55, 0.45); 
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(212, 175, 55, 0.52); 
             color: var(--text-dark); margin-bottom: 12px;
             display: flex; justify-content: center; align-items: center; gap: 10px; cursor: pointer;
-            box-shadow: 0 4px 14px rgba(166, 134, 52, 0.06);
+            box-shadow: 0 6px 18px rgba(158, 123, 30, 0.08);
         }
-        .secondary-btn:active { transform: scale(0.97); background: #F7F4EE; }
+        .secondary-btn:active { transform: scale(0.97); background: #F7F3EF; }
 
         .pay-option-btn {
             width: 100%; font-size: 14px; font-weight: 600; 
-            border-radius: 18px; padding: 15px 16px; 
+            border-radius: 20px; padding: 15px 16px; 
             text-align: center; transition: all 0.22s ease; 
-            background: #FFFFFF;
-            border: 1px solid rgba(212, 175, 55, 0.32); 
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.36); 
             color: var(--text-dark); margin-bottom: 12px;
             display: flex; justify-content: center; align-items: center; gap: 10px; cursor: pointer;
-            box-shadow: 0 4px 14px rgba(166, 134, 52, 0.06);
+            box-shadow: 0 6px 16px rgba(158, 123, 30, 0.07);
         }
         .pay-option-btn:active { transform: scale(0.97); }
         .pay-option-btn.selected {
-            background: linear-gradient(135deg, #DEC068 0%, #C69828 100%);
-            border-color: transparent;
+            background: linear-gradient(135deg, #DEC068 0%, #C99A4A 100%);
+            border-color: rgba(255, 255, 255, 0.5);
             color: #ffffff;
             font-weight: 700;
-            box-shadow: 0 6px 18px rgba(198, 152, 40, 0.35);
+            box-shadow: 0 8px 20px rgba(201, 154, 74, 0.35);
         }
 
         .pay-method-icon {
             width: 24px;
             height: 24px;
-            border-radius: 6px;
+            border-radius: 7px;
             object-fit: cover;
             flex-shrink: 0;
         }
 
-        .token-icon-webm {
+        .token-tgs-box {
             width: 20px;
             height: 20px;
-            object-fit: contain;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
+            overflow: hidden;
         }
 
         .balance-badge { 
             height: 42px;
-            background: rgba(255, 255, 255, 0.88); 
-            border: 1px solid rgba(212, 175, 55, 0.38); padding: 0 12px; border-radius: 14px; 
-            font-size: 14px; font-weight: 700; color: var(--text-dark);
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.45); padding: 0 13px; border-radius: 9999px; 
+            font-size: 14px; font-weight: 800; color: var(--text-dark);
             display: flex; align-items: center; gap: 6px; 
             cursor: pointer; transition: 0.2s;
-            box-shadow: 0 4px 12px rgba(166, 134, 52, 0.08);
+            box-shadow: 0 6px 16px rgba(158, 123, 30, 0.1), inset 0 1px 1px #FFFFFF;
         }
         .balance-badge:active { transform: scale(0.94); }
         
         .icon-btn { 
-            width: 42px; height: 42px; border-radius: 14px; 
-            background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(212, 175, 55, 0.38); 
+            width: 42px; height: 42px; border-radius: 9999px; 
+            background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(212, 175, 55, 0.45); 
             display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(166, 134, 52, 0.08);
+            box-shadow: 0 6px 16px rgba(158, 123, 30, 0.1), inset 0 1px 1px #FFFFFF;
             color: var(--text-dark);
         }
         .icon-btn:active { transform: scale(0.9); }
-        .icon-btn img { width: 19px; height: 19px; filter: brightness(0.2) sepia(0.5); }
-        .icon-btn svg { width: 19px; height: 19px; stroke: #2C2217; }
+        .icon-btn img { width: 18px; height: 18px; filter: brightness(0.25) sepia(0.45); }
+        .icon-btn svg { width: 19px; height: 19px; stroke: var(--text-dark); }
 
-        /* Карточки шаблонов (аватарка + название + краткое описание) */
         .tpl-card {
             display: flex;
             align-items: center;
             gap: 14px;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.36);
+            border-radius: 22px;
             padding: 12px;
             margin-bottom: 12px;
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 14px rgba(166, 134, 52, 0.06);
+            box-shadow: 0 8px 22px rgba(158, 123, 30, 0.08);
         }
         .tpl-card:active {
             transform: scale(0.98);
@@ -372,11 +482,11 @@
         .tpl-avatar {
             width: 64px;
             height: 64px;
-            border-radius: 14px;
+            border-radius: 16px;
             object-fit: cover;
             flex-shrink: 0;
-            border: 1.5px solid rgba(212, 175, 55, 0.55);
-            background: #F7F4EE;
+            border: 1.5px solid rgba(212, 175, 55, 0.6);
+            background: #F7F3EF;
         }
         .tpl-info {
             flex: 1;
@@ -400,15 +510,14 @@
             line-height: 1.35;
         }
 
-        /* Превью выбранного шаблона наверху экрана генерации по шаблону */
         .tpl-preview-banner {
             width: 100%;
-            border-radius: 18px;
+            border-radius: 22px;
             overflow: hidden;
-            border: 1.5px solid rgba(212, 175, 55, 0.45);
-            background: #FFFFFF;
+            border: 1.5px solid rgba(212, 175, 55, 0.5);
+            background: rgba(255, 255, 255, 0.92);
             margin-bottom: 14px;
-            box-shadow: 0 8px 24px rgba(166, 134, 52, 0.12);
+            box-shadow: 0 10px 26px rgba(158, 123, 30, 0.12);
         }
         .tpl-preview-banner img {
             width: 100%;
@@ -418,29 +527,29 @@
         }
 
         .profile-avatar {
-            width: 68px; height: 68px; border-radius: 20px;
-            background: linear-gradient(135deg, #DEC068, #C69828);
+            width: 68px; height: 68px; border-radius: 22px;
+            background: linear-gradient(135deg, #DEC068, #C99A4A);
             display: flex; align-items: center; justify-content: center;
             font-size: 26px; font-weight: 800; color: white;
             overflow: hidden; border: 2px solid #D4AF37;
-            box-shadow: 0 6px 18px rgba(198, 152, 40, 0.25);
+            box-shadow: 0 8px 20px rgba(201, 154, 74, 0.25);
             flex-shrink: 0;
             position: relative;
         }
         .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         .id-rectangle {
-            background: #F7F4EE;
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            border-radius: 14px;
+            background: #F7F3EF;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 16px;
             padding: 12px 14px;
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
 
         .copy-icon-btn {
-            width: 34px; height: 34px; border-radius: 10px;
-            background: rgba(212, 175, 55, 0.18);
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            width: 34px; height: 34px; border-radius: 9999px;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.5);
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: 0.2s; flex-shrink: 0;
         }
@@ -448,12 +557,13 @@
 
         #loading-placeholder {
             position: relative; overflow: hidden;
-            background: rgba(255, 255, 255, 0.8); border: 1.5px solid rgba(212, 175, 55, 0.5);
-            border-radius: 18px; transition: aspect-ratio 0.5s ease;
+            background: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(212, 175, 55, 0.55);
+            border-radius: 22px; transition: aspect-ratio 0.5s ease;
+            box-shadow: 0 12px 30px rgba(158, 123, 30, 0.14);
         }
         .matrix-bg {
             position: absolute; inset: 0;
-            background-image: radial-gradient(rgba(212, 175, 55, 0.35) 2px, transparent 2px);
+            background-image: radial-gradient(rgba(212, 175, 55, 0.42) 2px, transparent 2px);
             background-size: 16px 16px;
             -webkit-mask-image: linear-gradient(135deg, rgba(0,0,0,0.05) 30%, rgba(0,0,0,1) 50%, rgba(0,0,0,0.05) 70%);
             -webkit-mask-size: 300% 300%;
@@ -466,12 +576,12 @@
 
         .history-item { 
             display: flex; gap: 12px; 
-            background: rgba(255, 255, 255, 0.88); 
-            padding: 12px; border-radius: 16px; margin-bottom: 12px; align-items: center; 
-            border: 1px solid rgba(212, 175, 55, 0.25);
-            box-shadow: 0 4px 12px rgba(166, 134, 52, 0.05);
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 12px; border-radius: 20px; margin-bottom: 12px; align-items: center; 
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            box-shadow: 0 6px 16px rgba(158, 123, 30, 0.06);
         }
-        .history-img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #F7F4EE; }
+        .history-img { width: 60px; height: 60px; border-radius: 14px; object-fit: cover; flex-shrink: 0; background: #F7F3EF; }
         .history-info { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
         .history-prompt { 
             font-size: 13px; font-weight: 500; color: var(--text-dark); 
@@ -484,7 +594,7 @@
             white-space: normal; word-wrap: break-word; line-height: 1.4;
         }
 
-        #image-modal { position: fixed; inset: 0; background: #14100B; z-index: 50; display: none; flex-direction: column; overflow: hidden; }
+        #image-modal { position: fixed; inset: 0; background: #1C1712; z-index: 50; display: none; flex-direction: column; overflow: hidden; }
         .modal-header { 
             position: absolute; top: 0; width: 100%; 
             padding-top: calc(var(--safe-top) + var(--content-safe-top) + 46px);
@@ -498,21 +608,20 @@
             position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
             background: rgba(255, 255, 255, 0.96);
             border: 1px solid #D4AF37; color: var(--text-dark);
-            padding: 12px 24px; border-radius: 999px; font-weight: 600; font-size: 13px;
+            padding: 12px 24px; border-radius: 9999px; font-weight: 600; font-size: 13px;
             transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 9999; text-align: center; box-shadow: 0 10px 30px rgba(166, 134, 52, 0.25);
+            z-index: 9999; text-align: center; box-shadow: 0 10px 30px rgba(158, 123, 30, 0.25);
             opacity: 0; pointer-events: none;
         }
         .liquid-toast.show { bottom: 40px; opacity: 1; }
-        .badge-4k { font-size: 9px; background: linear-gradient(90deg, #D9B24C, #C69828); color: white; padding: 2px 7px; border-radius: 999px; font-weight: 700; position: absolute; top: 8px; right: 8px; }
+        .badge-4k { font-size: 9px; background: linear-gradient(90deg, #DEC068, #C99A4A); color: white; padding: 2px 8px; border-radius: 9999px; font-weight: 700; position: absolute; top: 8px; right: 8px; }
         
         #result-prompt-box { display: none; }
 
-        /* Модальное окно (для подтверждения оплаты и для уведомления о нехватке баланса) */
         .pay-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(44, 34, 23, 0.45);
+            background: rgba(42, 33, 22, 0.45);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             z-index: 8000;
@@ -531,10 +640,10 @@
             width: 100%;
             max-width: 360px;
             background: #FFFFFF;
-            border: 1.5px solid rgba(212, 175, 55, 0.55);
-            border-radius: 22px;
+            border: 1.5px solid rgba(212, 175, 55, 0.6);
+            border-radius: 24px;
             padding: 22px 20px 18px 20px;
-            box-shadow: 0 20px 50px rgba(44, 34, 23, 0.22);
+            box-shadow: 0 20px 50px rgba(42, 33, 22, 0.22);
             transform: scale(0.95);
             transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
@@ -544,27 +653,31 @@
     </style>
 </head>
 <body>
-    <div class="ambient-glow"></div>
-    <div class="ambient-glow-2"></div>
+    <div class="luxury-bg-layer">
+        <div class="light-rays"></div>
+        <div class="pearl-wave-1"></div>
+        <div class="pearl-wave-2"></div>
+        <canvas id="gold-particles-canvas"></canvas>
+    </div>
     <div id="toast-msg" class="liquid-toast">Уведомление</div>
 
     <!-- МОДАЛКА НЕХВАТКИ БАЛАНСА -->
     <div id="insufficient-modal" class="pay-modal-backdrop" onclick="closeInsufficientModal(event)">
         <div class="pay-modal-rect" onclick="event.stopPropagation()">
             <div class="flex items-center gap-3 mb-2.5">
-                <div class="w-10 h-10 rounded-full bg-[#FBF3E1] border border-[#D4AF37]/50 flex items-center justify-center flex-shrink-0">
-                    <video autoplay loop muted playsinline src="token.tgs" style="width: 24px; height: 24px;"></video>
+                <div class="w-10 h-10 rounded-full bg-[#FBF3E1] border border-[#D4AF37]/50 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 24px; height: 24px;"></tgs-player>
                 </div>
-                <h3 class="text-base font-extrabold text-[#2C2217] leading-tight">Недостаточно токенов</h3>
+                <h3 class="text-base font-extrabold text-[#2A2116] leading-tight">Недостаточно токенов</h3>
             </div>
-            <p id="insufficient-modal-desc" class="text-[13px] text-[#7C7368] leading-relaxed mb-5">
+            <p id="insufficient-modal-desc" class="text-[13px] text-[#756A5D] leading-relaxed mb-5">
                 На вашем балансе недостаточно токенов для запуска этой генерации. Пополните баланс, чтобы продолжить!
             </p>
             <div class="flex gap-2.5">
-                <button onclick="closeInsufficientModal()" class="flex-1 py-3 rounded-full bg-[#F7F4EE] border border-[#D4AF37]/30 text-xs font-semibold text-[#7C7368] cursor-pointer">
+                <button onclick="closeInsufficientModal()" class="flex-1 py-3 rounded-full bg-[#F7F3EF] border border-[#D4AF37]/35 text-xs font-semibold text-[#756A5D] cursor-pointer">
                     Позже
                 </button>
-                <button onclick="goToTopupFromInsufficient()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-[#DEC068] to-[#C69828] text-xs font-bold text-white shadow-md cursor-pointer">
+                <button onclick="goToTopupFromInsufficient()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-[#DEC068] to-[#C99A4A] text-xs font-bold text-white shadow-md cursor-pointer">
                     Пополнить баланс
                 </button>
             </div>
@@ -576,14 +689,14 @@
         <div class="pay-modal-rect" onclick="event.stopPropagation()">
             <div class="flex items-center gap-3 mb-3">
                 <img id="pay-modal-icon" src="/sbp.png" alt="" class="w-8 h-8 rounded-lg object-cover">
-                <h3 id="pay-modal-title" class="text-base font-bold text-[#2C2217] leading-tight">Пополнение баланса</h3>
+                <h3 id="pay-modal-title" class="text-base font-bold text-[#2A2116] leading-tight">Пополнение баланса</h3>
             </div>
-            <p id="pay-modal-desc" class="text-[13px] text-[#7C7368] leading-relaxed mb-5"></p>
+            <p id="pay-modal-desc" class="text-[13px] text-[#756A5D] leading-relaxed mb-5"></p>
             <div class="flex gap-2.5">
-                <button onclick="closePayConfirmModal()" class="flex-1 py-3 rounded-full bg-[#F7F4EE] border border-[#D4AF37]/30 text-sm font-semibold text-[#7C7368] cursor-pointer">
+                <button onclick="closePayConfirmModal()" class="flex-1 py-3 rounded-full bg-[#F7F3EF] border border-[#D4AF37]/35 text-sm font-semibold text-[#756A5D] cursor-pointer">
                     Отмена
                 </button>
-                <button id="pay-modal-confirm-btn" onclick="confirmSelectedPayment()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-[#DEC068] to-[#C69828] text-sm font-bold text-white shadow-md cursor-pointer">
+                <button id="pay-modal-confirm-btn" onclick="confirmSelectedPayment()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-[#DEC068] to-[#C99A4A] text-sm font-bold text-white shadow-md cursor-pointer">
                     Перейти
                 </button>
             </div>
@@ -593,40 +706,43 @@
     <!-- ЭКРАН 1: СОЗДАНИЕ (ФОТО / ВИДЕО + ПО ЗАПРОСУ / ПО ШАБЛОНУ) -->
     <div id="screen-create" class="screen active">
         <div class="header">
-            <!-- Верхний переключатель Фото / Видео (Liquid Glass) -->
-            <div class="liquid-segment" id="media-mode-segment" data-active="0">
-                <div class="liquid-thumb"></div>
-                <div class="liquid-option active" id="mode-btn-photo" onclick="setMediaMode('photo')">
-                    <span>📸 Фото</span>
-                </div>
-                <div class="liquid-option" id="mode-btn-video" onclick="setMediaMode('video')">
-                    <span>🎬 Видео</span>
-                </div>
-            </div>
-
-            <!-- Строка с кнопками: История | Баланс | Профиль -->
-            <div class="header-row">
-                <div class="icon-btn" onclick="switchScreen('screen-history'); loadHistory();" title="История">
-                    <img src="clock-2.png" alt="History" onerror="this.style.display='none'; this.parentElement.innerHTML='🕒';">
-                </div>
+            <!-- Кнопка Истории поставлена над кнопками Фото и Видео -->
+            <div class="top-history-bar">
+                <button class="history-pill-btn" onclick="switchScreen('screen-history'); loadHistory();" title="История">
+                    <img src="clock-2.png" alt="History" style="width: 15px; height: 15px; filter: brightness(0.25) sepia(0.5);" onerror="this.style.display='none';">
+                    <span>История</span>
+                </button>
                 <div class="header-right">
                     <div class="balance-badge" onclick="openTopupScreen('screen-create')" title="Пополнить баланс">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
-                        <span id="token-balance">--</span>
-                        <span style="color: #B88E1E; font-weight: 800; margin-left: 2px;">+</span>
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
+                        <span id="token-balance">0</span>
+                        <span style="color: #8C6419; font-weight: 800; margin-left: 2px;">+</span>
                     </div>
                     <div class="icon-btn" onclick="openProfileScreen('screen-create')" title="Профиль">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
                     </div>
                 </div>
             </div>
+
+            <!-- Максимально скруглённый Liquid Glass переключатель Фото / Видео без эмодзи -->
+            <div class="liquid-segment" id="media-mode-segment" data-active="0">
+                <div class="liquid-thumb"></div>
+                <div class="liquid-option active" id="mode-btn-photo" onclick="setMediaMode('photo')">
+                    <span>Фото</span>
+                </div>
+                <div class="liquid-option" id="mode-btn-video" onclick="setMediaMode('video')">
+                    <span>Видео</span>
+                </div>
+            </div>
         </div>
 
         <div class="content-area" style="padding-bottom: 100px;">
-            <!-- Второй переключатель: По своему запросу / По шаблону -->
+            <!-- Максимально скруглённый переключатель: По своему запросу / По шаблону -->
             <div class="sub-segment" id="source-mode-segment" data-active="0">
                 <div class="sub-thumb"></div>
                 <div class="sub-option active" id="sub-btn-custom" onclick="setSourceMode('custom')">
@@ -640,12 +756,12 @@
             <!-- БЛОК A: ГЕНЕРАЦИЯ ПО СВОЕМУ ЗАПРОСУ -->
             <div id="custom-gen-block" class="flex-1 flex flex-col">
                 <div class="mb-4 flex flex-col items-center text-center">
-                    <h2 id="upload-title" class="mb-1 text-[14px] font-bold text-[#2C2217]">Исходная фотография</h2>
-                    <div id="upload-subtitle" class="text-[11px] text-[#7C7368] mb-2">Добавить фото для переноса образа (Макс. 3)</div>
+                    <h2 id="upload-title" class="mb-1 text-[14px] font-bold text-[#2A2116]">Исходная фотография</h2>
+                    <div id="upload-subtitle" class="text-[11px] text-[#756A5D] mb-2">Добавить фото для переноса образа (Макс. 3)</div>
                     
                     <div class="upload-row w-full justify-center" id="upload-row">
                         <div id="add-photo-btn" class="upload-btn" onclick="document.getElementById('file-input').click()">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B88E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8C6419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                                 <circle cx="12" cy="13" r="4"></circle>
                             </svg>
@@ -655,18 +771,18 @@
                 </div>
 
                 <div class="glass-card mb-4 relative">
-                    <h2 id="prompt-box-title" class="mb-2 text-[14px] font-bold text-[#2C2217]">Что будем создавать?</h2>
+                    <h2 id="prompt-box-title" class="mb-2 text-[14px] font-bold text-[#2A2116]">Что будем создавать?</h2>
                     <div class="relative w-full">
                         <textarea id="prompt-input" class="pr-8" placeholder="Например: реалистичная фотография меня в светлом костюме на закате..."></textarea>
                         
-                        <div id="clear-prompt-btn" style="display: none; position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 8px; background: rgba(212,175,55,0.15); cursor: pointer; align-items: center; justify-content: center; z-index: 10;" onclick="clearPrompt()">
-                            <svg width="14" height="14" stroke="#2C2217" stroke-width="2" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12"/></svg>
+                        <div id="clear-prompt-btn" style="display: none; position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 9999px; background: rgba(212,175,55,0.18); cursor: pointer; align-items: center; justify-content: center; z-index: 10;" onclick="clearPrompt()">
+                            <svg width="14" height="14" stroke="#2A2116" stroke-width="2" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12"/></svg>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-auto mb-2 w-full flex flex-col items-center">
-                    <h2 class="mb-2.5 text-[12px] font-bold text-[#7C7368] text-center uppercase tracking-wider">Формат результата</h2>
+                    <h2 class="mb-2.5 text-[12px] font-bold text-[#756A5D] text-center uppercase tracking-wider">Формат результата</h2>
                     <div class="format-selector" id="format-selector-custom">
                         <div class="format-btn active" onclick="setFormat('portrait', this)">
                             <div class="format-icon" style="width: 14px; height: 20px;"></div>
@@ -687,35 +803,33 @@
             <!-- БЛОК B: СПИСОК ШАБЛОНОВ -->
             <div id="templates-list-block" style="display: none;" class="flex-1 flex flex-col">
                 <div id="templates-container" class="w-full">
-                    <div class="text-center text-[#7C7368] text-xs py-10">Загрузка шаблонов...</div>
+                    <div class="text-center text-[#756A5D] text-xs py-10">Загрузка шаблонов...</div>
                 </div>
             </div>
 
-            <!-- БЛОК C: ДЕТАЛЬНЫЙ ЭКРАН ВЫБРАННОГО ШАБЛОНА (СВЕРХУ КАРТИНКА ШАБЛОНА, НИЖЕ ИСХОДНОЕ ФОТО И ФОРМАТ) -->
+            <!-- БЛОК C: ДЕТАЛЬНЫЙ ЭКРАН ВЫБРАННОГО ШАБЛОНА -->
             <div id="template-detail-block" style="display: none;" class="flex-1 flex flex-col">
                 <div class="flex items-center gap-2.5 mb-3">
-                    <button onclick="closeTemplateDetail()" class="px-3 py-1.5 rounded-full bg-white border border-[#D4AF37]/40 text-xs font-bold text-[#2C2217] cursor-pointer">
+                    <button onclick="closeTemplateDetail()" class="px-3.5 py-1.5 rounded-full bg-white border border-[#D4AF37]/45 text-xs font-bold text-[#2A2116] cursor-pointer">
                         ◀ Все шаблоны
                     </button>
-                    <div class="text-xs font-bold text-[#9E7B1E] truncate" id="tpl-detail-badge">Шаблон</div>
+                    <div class="text-xs font-bold text-[#8C6419] truncate" id="tpl-detail-badge">Шаблон</div>
                 </div>
 
-                <!-- Картинка выбранного шаблона сверху -->
                 <div class="tpl-preview-banner">
                     <img id="tpl-detail-img" src="" alt="Шаблон">
                     <div class="p-3.5">
-                        <div class="text-base font-extrabold text-[#2C2217] mb-1" id="tpl-detail-name">Название шаблона</div>
-                        <div class="text-xs text-[#7C7368] leading-relaxed" id="tpl-detail-desc">Описание шаблона</div>
+                        <div class="text-base font-extrabold text-[#2A2116] mb-1" id="tpl-detail-name">Название шаблона</div>
+                        <div class="text-xs text-[#756A5D] leading-relaxed" id="tpl-detail-desc">Описание шаблона</div>
                     </div>
                 </div>
 
-                <!-- Исходная фотография внизу под картинкой шаблона -->
                 <div class="glass-card flex flex-col items-center text-center mb-3">
-                    <h2 class="mb-1 text-[14px] font-bold text-[#2C2217]">Ваша исходная фотография</h2>
-                    <div class="text-[11px] text-[#7C7368] mb-2">Загрузите до 3 фото с чётким лицом</div>
+                    <h2 class="mb-1 text-[14px] font-bold text-[#2A2116]">Ваша исходная фотография</h2>
+                    <div class="text-[11px] text-[#756A5D] mb-2">Загрузите до 3 фото с чётким лицом</div>
                     <div class="upload-row w-full justify-center" id="tpl-upload-row">
                         <div id="tpl-add-photo-btn" class="upload-btn" onclick="document.getElementById('tpl-file-input').click()">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B88E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8C6419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                                 <circle cx="12" cy="13" r="4"></circle>
                             </svg>
@@ -724,9 +838,8 @@
                     <input type="file" id="tpl-file-input" accept="image/*,video/*" multiple style="display:none" onchange="previewImage(event, true)">
                 </div>
 
-                <!-- Формат результата -->
                 <div class="mt-auto mb-2 w-full flex flex-col items-center">
-                    <h2 class="mb-2.5 text-[12px] font-bold text-[#7C7368] text-center uppercase tracking-wider">Формат результата</h2>
+                    <h2 class="mb-2.5 text-[12px] font-bold text-[#756A5D] text-center uppercase tracking-wider">Формат результата</h2>
                     <div class="format-selector" id="format-selector-tpl">
                         <div class="format-btn active" onclick="setFormat('portrait', this)">
                             <div class="format-icon" style="width: 14px; height: 20px;"></div>
@@ -745,8 +858,7 @@
             </div>
         </div>
         
-        <!-- ФИКСИРОВАННАЯ КНОПКА ВНИЗУ ЭКРАНА -->
-        <div id="create-bottom-bar" style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #F5EFE4 55%, transparent); z-index: 999; pointer-events: none;">
+        <div id="create-bottom-bar" style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #F7F3EF 58%, transparent); z-index: 999; pointer-events: none;">
             <button id="main-generate-btn" class="main-btn" style="margin: 0; pointer-events: auto;" onclick="generateImage(false)">Сгенерировать (1 токен)</button>
         </div>
     </div>
@@ -764,8 +876,8 @@
                     <div class="matrix-bg"></div>
                 </div>
                 
-                <h2 id="loading-title" class="text-[18px] font-extrabold text-[#2C2217] mb-2 tracking-wide">Генерируем изображение...</h2>
-                <p class="text-[12px] font-medium text-[#7C7368]">Не закрывайте мини-приложение до конца генерации</p>
+                <h2 id="loading-title" class="text-[18px] font-extrabold text-[#2A2116] mb-2 tracking-wide">Генерируем изображение...</h2>
+                <p class="text-[12px] font-medium text-[#756A5D]">Не закрывайте мини-приложение до конца генерации</p>
             </div>
         </div>
     </div>
@@ -775,16 +887,18 @@
         <div class="header">
             <div class="header-row" style="justify-content: flex-start; gap: 16px;">
                 <div class="icon-btn" onclick="goBackFromResult()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
                 <div class="header-right">
                     <div class="balance-badge" onclick="openTopupScreen('screen-result')">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
-                        <span id="token-balance-res">--</span>
-                        <span style="color: #B88E1E; font-weight: 800; margin-left: 2px;">+</span>
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
+                        <span id="token-balance-res">0</span>
+                        <span style="color: #8C6419; font-weight: 800; margin-left: 2px;">+</span>
                     </div>
                     <div class="icon-btn" onclick="openProfileScreen('screen-result')">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
@@ -794,16 +908,19 @@
         </div>
         
         <div class="content-area flex flex-col justify-start text-center">
-            <p id="result-zoom-hint" class="text-[11px] mb-2 font-medium text-[#7C7368]">Нажми на фото, чтобы развернуть</p>
+            <p id="result-zoom-hint" class="text-[11px] mb-2 font-medium text-[#756A5D]">Нажми на фото, чтобы развернуть</p>
             
             <div style="position: relative; display: inline-block; width: 100%; touch-action: pan-y;" id="result-zoom-area">
-                <img id="result-image" class="w-full rounded-[18px] mb-5 shadow-[0_10px_30px_rgba(166,134,52,0.18)] cursor-pointer object-cover border border-[#D4AF37]/40" style="transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);" src="" onclick="openFullscreenModal()">
-                <video id="result-video" controls playsinline class="w-full rounded-[18px] mb-5 shadow-[0_10px_30px_rgba(166,134,52,0.18)] border border-[#D4AF37]/40" style="display: none;"></video>
+                <img id="result-image" class="w-full rounded-[22px] mb-5 shadow-[0_12px_30px_rgba(158,123,30,0.18)] cursor-pointer object-cover border border-[#D4AF37]/45" style="transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);" src="" onclick="openFullscreenModal()">
+                <video id="result-video" controls playsinline class="w-full rounded-[22px] mb-5 shadow-[0_12px_30px_rgba(158,123,30,0.18)] border border-[#D4AF37]/45" style="display: none;"></video>
                 <div id="badge-4k-res" class="badge-4k" style="display:none;">4K</div>
             </div>
             
             <button class="secondary-btn" id="btn-upscale" onclick="generateImage(true)">
-                <video autoplay loop muted playsinline src="token.webm" style="width: 16px; height: 16px;"></video> Преобразовать в 4K (3 токена)
+                <div class="token-tgs-box" style="width: 18px; height: 18px;">
+                    <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 18px; height: 18px;"></tgs-player>
+                </div>
+                <span>Преобразовать в 4K (3 токена)</span>
             </button>
             <button class="secondary-btn" onclick="sendToChat()">
                 📥 Скачать файлом в бот
@@ -813,10 +930,10 @@
             </button>
 
             <div id="result-prompt-box" class="glass-card text-left mt-2 relative">
-                <div class="text-[10px] text-[#9E7B1E] font-bold mb-1 uppercase tracking-wider">Ваш промпт</div>
+                <div class="text-[10px] text-[#8C6419] font-bold mb-1 uppercase tracking-wider">Ваш промпт</div>
                 <div id="result-prompt-text" class="pr-12"></div>
                 <div class="absolute top-4 right-4 icon-btn" style="width: 36px; height: 36px;" onclick="copyPrompt()">
-                    <svg style="width: 16px; height: 16px; stroke: #2C2217;" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <svg style="width: 16px; height: 16px; stroke: #2A2116;" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
         </div>
@@ -827,14 +944,16 @@
         <div class="header">
             <div class="header-row" style="justify-content: flex-start; gap: 16px;">
                 <div class="icon-btn" onclick="switchScreen('screen-create')">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div class="font-extrabold text-lg text-[#2C2217]">История</div>
+                <div class="font-extrabold text-lg text-[#2A2116]">История</div>
                 <div class="header-right">
                     <div class="balance-badge" onclick="openTopupScreen('screen-history')">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
-                        <span id="token-balance-hist">--</span>
-                        <span style="color: #B88E1E; font-weight: 800; margin-left: 2px;">+</span>
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
+                        <span id="token-balance-hist">0</span>
+                        <span style="color: #8C6419; font-weight: 800; margin-left: 2px;">+</span>
                     </div>
                 </div>
             </div>
@@ -847,9 +966,9 @@
         <div class="header">
             <div class="header-row" style="justify-content: flex-start; gap: 16px;">
                 <div class="icon-btn" onclick="goBackFromProfile()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div class="font-extrabold text-lg text-[#2C2217]">Мой профиль</div>
+                <div class="font-extrabold text-lg text-[#2A2116]">Мой профиль</div>
             </div>
         </div>
 
@@ -859,52 +978,56 @@
                     <span id="profile-avatar-letter">U</span>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <div class="text-lg font-extrabold text-[#2C2217] truncate" id="profile-name">Загрузка...</div>
-                    <div class="text-xs text-[#7C7368] truncate mt-0.5 font-medium" id="profile-username">@username</div>
+                    <div class="text-lg font-extrabold text-[#2A2116] truncate" id="profile-name">Загрузка...</div>
+                    <div class="text-xs text-[#756A5D] truncate mt-0.5 font-medium" id="profile-username">@username</div>
                 </div>
             </div>
 
             <div class="glass-card">
-                <div class="text-xs font-bold text-[#9E7B1E] uppercase tracking-wider mb-1.5">Ваш Telegram ID</div>
+                <div class="text-xs font-bold text-[#8C6419] uppercase tracking-wider mb-1.5">Ваш Telegram ID</div>
                 <div class="id-rectangle mb-2.5">
-                    <div class="font-mono text-base font-extrabold text-[#2C2217] tracking-wide" id="profile-id-value">--------</div>
+                    <div class="font-mono text-base font-extrabold text-[#2A2116] tracking-wide" id="profile-id-value">--------</div>
                     <button onclick="copyUserId()" class="copy-icon-btn" title="Скопировать ID">
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#9E7B1E" stroke-width="2.2">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8C6419" stroke-width="2.2">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
                     </button>
                 </div>
-                <div class="text-[11px] text-[#7C7368] leading-relaxed">
+                <div class="text-[11px] text-[#756A5D] leading-relaxed">
                     Для пополнения баланса банковской картой или через СБП на сайте вам понадобится ваш ID — скопируйте его одним нажатием.
                 </div>
             </div>
 
             <div class="glass-card space-y-3">
-                <div class="flex justify-between items-center pb-2.5 border-b border-[#D4AF37]/20">
-                    <span class="text-sm text-[#7C7368] font-medium">Доступные токены</span>
-                    <span class="text-base font-extrabold text-[#2C2217] flex items-center gap-1.5">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
-                        <span id="profile-tokens">--</span>
+                <div class="flex justify-between items-center pb-2.5 border-b border-[#D4AF37]/25">
+                    <span class="text-sm text-[#756A5D] font-medium">Доступные токены</span>
+                    <span class="text-base font-extrabold text-[#2A2116] flex items-center gap-1.5">
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
+                        <span id="profile-tokens">0</span>
                     </span>
                 </div>
-                <div class="flex justify-between items-center pb-2.5 border-b border-[#D4AF37]/20">
-                    <span class="text-sm text-[#7C7368] font-medium">Последний купленный пакет</span>
-                    <span class="text-sm font-bold text-[#2C2217]" id="profile-last-pack">Нет</span>
+                <div class="flex justify-between items-center pb-2.5 border-b border-[#D4AF37]/25">
+                    <span class="text-sm text-[#756A5D] font-medium">Последний купленный пакет</span>
+                    <span class="text-sm font-bold text-[#2A2116]" id="profile-last-pack">Нет</span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-sm text-[#7C7368] font-medium">Приглашено друзей</span>
-                    <span class="text-sm font-extrabold text-[#9E7B1E]" id="profile-referrals">0</span>
+                    <span class="text-sm text-[#756A5D] font-medium">Приглашено друзей</span>
+                    <span class="text-sm font-extrabold text-[#8C6419]" id="profile-referrals">0</span>
                 </div>
             </div>
 
             <button class="main-btn mt-1" onclick="openTopupScreen('screen-profile')">
-                <video autoplay loop muted playsinline src="token.webm" style="width: 20px; height: 20px;"></video>
-                Пополнить баланс
+                <div class="token-tgs-box">
+                    <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                </div>
+                <span>Пополнить баланс</span>
             </button>
 
             <button class="secondary-btn" onclick="inviteFriend()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E7B1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C6419" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                     <circle cx="8.5" cy="7" r="4"></circle>
                     <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -920,29 +1043,31 @@
         <div class="header">
             <div class="header-row" style="justify-content: flex-start; gap: 16px;">
                 <div class="icon-btn" onclick="goBackFromTopup()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div class="font-extrabold text-lg text-[#2C2217]">Пополнение баланса</div>
+                <div class="font-extrabold text-lg text-[#2A2116]">Пополнение баланса</div>
             </div>
         </div>
 
         <div class="content-area">
             <div class="glass-card text-center py-6 relative overflow-hidden">
-                <div style="position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(212, 175, 55, 0.22), transparent 70%); pointer-events: none;"></div>
-                <div class="text-xs text-[#7C7368] uppercase tracking-wider font-bold mb-2">Ваш доступный баланс</div>
-                <div class="flex items-center justify-center gap-2.5 text-3xl font-extrabold text-[#2C2217]">
-                    <video autoplay loop muted playsinline src="token.webm" style="width: 30px; height: 30px;"></video>
-                    <span id="topup-balance-val">--</span>
+                <div style="position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(212, 175, 55, 0.24), transparent 70%); pointer-events: none;"></div>
+                <div class="text-xs text-[#756A5D] uppercase tracking-wider font-bold mb-2">Ваш доступный баланс</div>
+                <div class="flex items-center justify-center gap-2.5 text-3xl font-extrabold text-[#2A2116]">
+                    <div class="token-tgs-box" style="width: 30px; height: 30px;">
+                        <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 30px; height: 30px;"></tgs-player>
+                    </div>
+                    <span id="topup-balance-val">0</span>
                 </div>
-                <div class="text-xs text-[#7C7368] mt-2 font-medium">Фото — от 1 токена • Видео — от 3 токенов</div>
+                <div class="text-xs text-[#756A5D] mt-2 font-medium">Фото — от 1 токена • Видео — от 3 токенов</div>
             </div>
 
             <div class="glass-card">
-                <div class="text-xs text-[#7C7368] font-medium mb-2">Ваш ID для пополнения на сайте:</div>
+                <div class="text-xs text-[#756A5D] font-medium mb-2">Ваш ID для пополнения на сайте:</div>
                 <div class="id-rectangle">
-                    <span class="font-mono text-base font-extrabold text-[#2C2217] tracking-wide" id="topup-id-display">--------</span>
+                    <span class="font-mono text-base font-extrabold text-[#2A2116] tracking-wide" id="topup-id-display">--------</span>
                     <button onclick="copyUserId()" class="copy-icon-btn" title="Скопировать ID">
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#9E7B1E" stroke-width="2.2">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8C6419" stroke-width="2.2">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
@@ -950,7 +1075,7 @@
                 </div>
             </div>
 
-            <div class="text-xs font-bold text-[#7C7368] uppercase tracking-wider mb-3 mt-1 px-1">Выберите способ оплаты</div>
+            <div class="text-xs font-bold text-[#756A5D] uppercase tracking-wider mb-3 mt-1 px-1">Выберите способ оплаты</div>
 
             <button id="pay-btn-card" class="pay-option-btn" onclick="selectPayMethod('card', this)">
                 <img src="/sbp.png" alt="СБП" class="pay-method-icon" onerror="this.style.display='none'">
@@ -973,10 +1098,10 @@
     <div id="image-modal">
         <div class="modal-header">
             <div class="icon-btn" onclick="closeFullscreenModal()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </div>
             <div class="icon-btn" onclick="sendToChatFromModal()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C2217" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2116" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </div>
         </div>
         <div class="zoom-container" id="zoom-area">
@@ -985,7 +1110,86 @@
     </div>
 
     <script>
-        const tg = window.Telegram ? window.Telegram.WebApp : null;
+        // Реальные мерцающие золотые частицы и пыль на фоне White & Gold Premium
+        (function initLuxuryParticles() {
+            const canvas = document.getElementById('gold-particles-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0;
+            const particles = [];
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = canvas.width = Math.floor(window.innerWidth * dpr);
+                h = canvas.height = Math.floor(window.innerHeight * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            for (let i = 0; i < 42; i++) {
+                particles.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: 0.9 + Math.random() * 2.4,
+                    vx: (Math.random() - 0.5) * 0.00018,
+                    vy: -0.00012 - Math.random() * 0.00028,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.015 + Math.random() * 0.025,
+                    sparkle: Math.random() > 0.72
+                });
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+
+            function draw() {
+                const cw = window.innerWidth;
+                const ch = window.innerHeight;
+                ctx.clearRect(0, 0, cw, ch);
+
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.phase += p.speed;
+
+                    if (p.y < -0.04) p.y = 1.04;
+                    if (p.x < -0.04) p.x = 1.04;
+                    if (p.x > 1.04) p.x = -0.04;
+
+                    const px = p.x * cw;
+                    const py = p.y * ch;
+                    const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
+
+                    const grad = ctx.createRadialGradient(px, py, 0, px, py, p.r * 2.6);
+                    grad.addColorStop(0, `rgba(255, 248, 220, ${alpha})`);
+                    grad.addColorStop(0.45, `rgba(212, 175, 55, ${alpha * 0.75})`);
+                    grad.addColorStop(1, 'rgba(201, 154, 74, 0)');
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.r * 2.6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(212, 175, 55, ${Math.min(1, alpha * 1.15)})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.r * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (p.sparkle && alpha > 0.62) {
+                        ctx.strokeStyle = `rgba(255, 244, 200, ${alpha * 0.85})`;
+                        ctx.lineWidth = 0.8;
+                        const s = p.r * 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(px - s, py); ctx.lineTo(px + s, py);
+                        ctx.moveTo(px, py - s); ctx.lineTo(px, py + s);
+                        ctx.stroke();
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
+
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
         function applySafeAreaInsets() {
             if (!tg) return;
@@ -1007,8 +1211,8 @@
                 if (typeof tg.disableVerticalSwipes === 'function') {
                     try { tg.disableVerticalSwipes(); } catch (err) {}
                 }
-                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#FDFBF7'); 
-                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#FDFBF7');
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#F7F3EF'); 
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#F7F3EF');
                 applySafeAreaInsets();
                 if (typeof tg.onEvent === 'function') {
                     tg.onEvent('safeAreaChanged', applySafeAreaInsets);
@@ -1035,8 +1239,8 @@
             } catch(e) {}
         }
         
-        let currentMediaMode = 'photo'; // 'photo' | 'video'
-        let currentSourceMode = 'custom'; // 'custom' | 'template'
+        let currentMediaMode = 'photo';
+        let currentSourceMode = 'custom';
         let currentFormat = 'portrait';
         let base64Images = [];
         let tplBase64Images = [];
@@ -1052,16 +1256,36 @@
         let cachedBotUsername = '';
         
         const urlParams = new URLSearchParams(window.location.search);
-        let userId = urlParams.get('user_id') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null);
-        
-        if (!userId && tg && tg.initData) {
-            const initDataParams = new URLSearchParams(tg.initData);
-            if (initDataParams.get('user')) {
-                try { userId = JSON.parse(initDataParams.get('user')).id; } catch(e) {}
+
+        function resolveUserId() {
+            let uid = urlParams.get('user_id');
+            if (!uid && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+                uid = tg.initDataUnsafe.user.id;
             }
+            if (!uid && tg && tg.initData) {
+                try {
+                    const p = new URLSearchParams(tg.initData);
+                    const uRaw = p.get('user');
+                    if (uRaw) {
+                        const uObj = JSON.parse(uRaw);
+                        if (uObj && uObj.id) uid = uObj.id;
+                    }
+                } catch(e) {}
+            }
+            if (!uid && window.name && /^\d+$/.test(window.name.trim())) {
+                uid = window.name.trim();
+            }
+            if (uid && /^\d+$/.test(String(uid))) {
+                try { window.name = String(uid); } catch(e) {}
+                return String(uid);
+            }
+            return null;
         }
 
-        const API_URL = window.location.origin;
+        let userId = resolveUserId();
+
+        // Адрес сервера бота / API (если открыто не напрямую с сервера бота, можно задать ?api_url=... или подставить свой туннель/домен)
+        const API_URL = (urlParams.get('api_url') || window.location.origin).replace(/\/+$/, '');
 
         function getAuthHeaders(extra = {}) {
             const headers = {
@@ -1174,9 +1398,10 @@
 
         async function loadTemplatesList(autoSelectTplId = null) {
             const container = document.getElementById('templates-container');
-            container.innerHTML = '<div class="text-center text-[#7C7368] text-xs py-10">Загрузка шаблонов...</div>';
+            container.innerHTML = '<div class="text-center text-[#756A5D] text-xs py-10">Загрузка шаблонов...</div>';
             try {
                 const res = await fetch(`${API_URL}/api/templates?media_type=${currentMediaMode}`, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 const list = data.templates || [];
                 allTemplatesCache = list;
@@ -1190,7 +1415,7 @@
                 }
 
                 if (list.length === 0) {
-                    container.innerHTML = `<div class="text-center text-[#7C7368] text-xs py-12">В разделе «${currentMediaMode === 'video' ? 'Видео' : 'Фото'}» пока нет шаблонов</div>`;
+                    container.innerHTML = `<div class="text-center text-[#756A5D] text-xs py-12">В разделе «${currentMediaMode === 'video' ? 'Видео' : 'Фото'}» пока нет шаблонов</div>`;
                     return;
                 }
 
@@ -1205,15 +1430,15 @@
                             <div class="tpl-title">${tpl.name}</div>
                             <div class="tpl-desc">${tpl.description || ''}</div>
                         </div>
-                        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FBF3E1] border border-[#D4AF37]/40 text-xs font-extrabold text-[#9E7B1E] flex-shrink-0">
+                        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FBF3E1] border border-[#D4AF37]/45 text-xs font-extrabold text-[#8C6419] flex-shrink-0">
                             <span>${tpl.price}</span>
-                            <video autoplay loop muted playsinline src="token.webm" style="width: 14px; height: 14px;"></video>
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 14px; height: 14px;"></tgs-player>
                         </div>
                     `;
                     container.appendChild(card);
                 });
             } catch (e) {
-                container.innerHTML = '<div class="text-center text-red-600 text-xs py-10">Не удалось загрузить шаблоны</div>';
+                container.innerHTML = '<div class="text-center text-[#8C6419] text-xs py-10">Не удалось загрузить шаблоны. Проверьте связь с сервером бота.</div>';
             }
         }
 
@@ -1264,11 +1489,13 @@
         });
 
         async function fetchBalance() {
+            userId = resolveUserId() || userId;
             if(!userId) return;
             try {
                 const res = await fetch(`${API_URL}/api/balance?user_id=${userId}`, { headers: getAuthHeaders() });
+                if (!res.ok) return;
                 const data = await res.json();
-                const bal = (data && data.tokens !== undefined) ? data.tokens : '--';
+                const bal = (data && data.tokens !== undefined) ? data.tokens : 0;
                 ['token-balance', 'token-balance-res', 'token-balance-hist', 'topup-balance-val', 'profile-tokens'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.innerText = bal;
@@ -1292,6 +1519,7 @@
         }
 
         async function loadProfileData() {
+            userId = resolveUserId() || userId;
             if (!userId) return;
             document.getElementById('profile-id-value').innerText = userId;
             document.getElementById('topup-id-display').innerText = userId;
@@ -1304,12 +1532,12 @@
                 document.getElementById('profile-name').innerText = fullName;
                 document.getElementById('profile-username').innerText = tgUser.username ? `@${tgUser.username}` : `ID: ${userId}`;
                 const letter = fullName.charAt(0).toUpperCase();
-                // Используем прямой эндпоинт /api/avatar, который всегда тянет фото профиля из Telegram Bot API
                 setAvatarImage(avatarBox, tgUser.photo_url || `${API_URL}/api/avatar?user_id=${userId}&t=${Date.now()}`, letter);
             }
 
             try {
                 const res = await fetch(`${API_URL}/api/profile?user_id=${userId}`, { headers: getAuthHeaders() });
+                if (!res.ok) return;
                 const data = await res.json();
                 if (!data.error) {
                     if (data.bot_username) cachedBotUsername = data.bot_username;
@@ -1321,7 +1549,7 @@
                     if (!tgUser || !tgUser.photo_url) {
                         setAvatarImage(avatarBox, `${API_URL}/api/avatar?user_id=${userId}&t=${Date.now()}`, letter);
                     }
-                    document.getElementById('profile-tokens').innerText = data.tokens;
+                    document.getElementById('profile-tokens').innerText = data.tokens ?? 0;
                     document.getElementById('profile-last-pack').innerText = data.last_package || 'Нет';
                     document.getElementById('profile-referrals').innerText = data.referrals ?? 0;
                 }
@@ -1347,6 +1575,7 @@
 
         function openTopupScreen(fromScreen) {
             prevScreenBeforeTopup = fromScreen || 'screen-create';
+            userId = resolveUserId() || userId;
             if (userId) {
                 document.getElementById('topup-id-display').innerText = userId;
             }
@@ -1619,6 +1848,7 @@
         }
 
         async function generateImage(isUpscale = false) {
+            userId = resolveUserId() || userId;
             if(!userId) { tgAlert("Ошибка: невозможно получить ID пользователя."); return; }
 
             const isTplFlow = (!isUpscale && currentSourceMode === 'template' && selectedTemplate);
@@ -1802,11 +2032,11 @@
                 return;
             }
             const list = document.getElementById('history-list');
-            list.innerHTML = '<div class="text-center text-[#7C7368] mt-10 text-xs">Загрузка...</div>';
+            list.innerHTML = '<div class="text-center text-[#756A5D] mt-10 text-xs">Загрузка...</div>';
             try {
                 const res = await fetch(`${API_URL}/api/history?user_id=${userId}`, { headers: getAuthHeaders() });
                 const data = await res.json();
-                if(data.history.length === 0) { list.innerHTML = '<div class="text-center text-[#7C7368] mt-10 text-xs">История пуста</div>'; return; }
+                if(data.history.length === 0) { list.innerHTML = '<div class="text-center text-[#756A5D] mt-10 text-xs">История пуста</div>'; return; }
                 list.innerHTML = '';
                 data.history.forEach(item => {
                     const el = document.createElement('div');
@@ -1859,9 +2089,9 @@
                             ${badge}
                         </div>
                         <div class="history-info">
-                            <div class="text-[10px] text-[#9E7B1E] font-bold mb-1">${isVid ? 'ВИДЕО' : 'ФОТО'} • ${item.format.toUpperCase()}</div>
+                            <div class="text-[10px] text-[#8C6419] font-bold mb-1">${isVid ? 'ВИДЕО' : 'ФОТО'} • ${item.format.toUpperCase()}</div>
                             <div class="history-prompt">${displayPrompt}</div>
-                            <div class="text-[10px] text-[#7C7368] mt-1">${item.date}</div>
+                            <div class="text-[10px] text-[#756A5D] mt-1">${item.date}</div>
                         </div>`;
                     list.appendChild(el);
                 });
@@ -1870,7 +2100,6 @@
             }
         }
 
-        // Обработка стартовых параметров URL (?tab=topup, ?screen=topup, ?tpl_id=...)
         async function initAppRoute() {
             fetchBalance();
             loadProfileData();
