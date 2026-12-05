@@ -152,41 +152,41 @@
            2. ПРОЗРАЧНОЕ СТЕКЛО (CLEAR GLASS 15–30% WHITE, BLUR 14–18px)
            Без плотной молочности и без бегущих вспышек-бликов
            ========================================================= */
-        /* Неактивные кнопки и компактные контролы: 16–22% белого прозрачного стекла */
+        /* Неактивные кнопки и компактные контролы: ультра-прозрачное стекло 8–14% */
         .liquid-glass {
             position: relative;
             background: linear-gradient(
                 145deg,
-                rgba(255, 255, 255, 0.24) 0%,
-                rgba(255, 255, 255, 0.12) 55%,
-                rgba(234, 217, 183, 0.16) 100%
+                rgba(255, 255, 255, 0.15) 0%,
+                rgba(255, 255, 255, 0.06) 55%,
+                rgba(234, 217, 183, 0.11) 100%
             );
-            backdrop-filter: blur(14px) saturate(140%);
-            -webkit-backdrop-filter: blur(14px) saturate(140%);
-            border: 1px solid rgba(212, 175, 55, 0.36);
+            backdrop-filter: blur(10px) saturate(135%);
+            -webkit-backdrop-filter: blur(10px) saturate(135%);
+            border: 1px solid rgba(212, 175, 55, 0.34);
             box-shadow:
-                0 8px 22px rgba(145, 110, 28, 0.07),
-                inset 0 1px 1px rgba(255, 255, 255, 0.88),
-                inset 0 -1px 1.5px rgba(212, 175, 55, 0.24);
+                0 6px 18px rgba(145, 110, 28, 0.06),
+                inset 0 1px 1px rgba(255, 255, 255, 0.85),
+                inset 0 -1px 1.5px rgba(212, 175, 55, 0.22);
             overflow: hidden;
         }
 
-        /* Основные крупные карточки: 25–34% прозрачного стекла с хорошей видимостью фона */
+        /* Основные крупные карточки: прозрачное стекло 12–20% с чёткой видимостью фона */
         .liquid-glass-card {
             position: relative;
             background: linear-gradient(
                 145deg,
-                rgba(255, 255, 255, 0.34) 0%,
-                rgba(255, 255, 255, 0.18) 52%,
-                rgba(234, 217, 183, 0.22) 100%
+                rgba(255, 255, 255, 0.21) 0%,
+                rgba(255, 255, 255, 0.09) 52%,
+                rgba(234, 217, 183, 0.14) 100%
             );
-            backdrop-filter: blur(18px) saturate(145%);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
-            border: 1px solid rgba(212, 175, 55, 0.38);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            border: 1px solid rgba(212, 175, 55, 0.36);
             box-shadow:
-                0 12px 28px rgba(145, 110, 28, 0.08),
-                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
-                inset 0 -1px 2px rgba(212, 175, 55, 0.28);
+                0 10px 24px rgba(145, 110, 28, 0.07),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9),
+                inset 0 -1px 2px rgba(212, 175, 55, 0.26);
             overflow: hidden;
         }
 
@@ -304,17 +304,17 @@
             border-radius: 9999px;
             background: linear-gradient(
                 135deg,
-                rgba(212, 175, 55, 0.56) 0%,
-                rgba(234, 217, 183, 0.38) 50%,
-                rgba(201, 154, 74, 0.62) 100%
+                rgba(201, 154, 74, 0.46) 0%,
+                rgba(212, 175, 55, 0.32) 50%,
+                rgba(182, 134, 48, 0.52) 100%
             );
-            backdrop-filter: blur(14px) saturate(150%);
-            -webkit-backdrop-filter: blur(14px) saturate(150%);
-            border: 1px solid rgba(212, 175, 55, 0.72);
+            backdrop-filter: blur(10px) saturate(145%);
+            -webkit-backdrop-filter: blur(10px) saturate(145%);
+            border: 1px solid rgba(212, 175, 55, 0.68);
             box-shadow:
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
-                inset 0 -1.5px 3px rgba(166, 122, 34, 0.28),
-                0 5px 14px rgba(186, 138, 42, 0.22);
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+                inset 0 -1.5px 3px rgba(145, 102, 24, 0.25),
+                0 5px 14px rgba(186, 138, 42, 0.18);
             transition: transform 0.38s cubic-bezier(0.22, 1.2, 0.36, 1);
             z-index: 1;
             pointer-events: none;
@@ -344,8 +344,9 @@
         }
 
         .liquid-option.active {
-            color: #251C12;
+            color: #FFFFFF;
             font-weight: 800;
+            text-shadow: 0 1px 3px rgba(110, 74, 16, 0.42);
         }
 
         .sub-segment {
@@ -449,18 +450,19 @@
         .format-btn.active {
             background: linear-gradient(
                 135deg,
-                rgba(212, 175, 55, 0.52) 0%,
-                rgba(234, 217, 183, 0.34) 50%,
-                rgba(201, 154, 74, 0.58) 100%
+                rgba(201, 154, 74, 0.44) 0%,
+                rgba(212, 175, 55, 0.30) 50%,
+                rgba(182, 134, 48, 0.50) 100%
             );
-            backdrop-filter: blur(14px) saturate(150%);
-            -webkit-backdrop-filter: blur(14px) saturate(150%);
-            color: #251C12;
+            backdrop-filter: blur(10px) saturate(145%);
+            -webkit-backdrop-filter: blur(10px) saturate(145%);
+            color: #FFFFFF;
             font-weight: 800;
-            border: 1.2px solid rgba(212, 175, 55, 0.78);
+            text-shadow: 0 1px 3px rgba(110, 74, 16, 0.42);
+            border: 1px solid rgba(212, 175, 55, 0.72);
             box-shadow:
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
-                0 6px 16px rgba(186, 138, 42, 0.22);
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+                0 6px 16px rgba(186, 138, 42, 0.18);
         }
         .format-icon { display: block; margin: 0 auto 6px; border: 2px solid currentColor; border-radius: 4px; }
 
@@ -474,12 +476,12 @@
             border-radius: 24px;
             background: linear-gradient(
                 145deg,
-                rgba(255, 255, 255, 0.24) 0%,
-                rgba(255, 255, 255, 0.10) 55%,
-                rgba(234, 217, 183, 0.16) 100%
+                rgba(255, 255, 255, 0.14) 0%,
+                rgba(255, 255, 255, 0.05) 55%,
+                rgba(234, 217, 183, 0.10) 100%
             );
-            backdrop-filter: blur(14px) saturate(145%);
-            -webkit-backdrop-filter: blur(14px) saturate(145%);
+            backdrop-filter: blur(10px) saturate(140%);
+            -webkit-backdrop-filter: blur(10px) saturate(140%);
             box-shadow:
                 0 10px 24px rgba(145, 110, 28, 0.08),
                 inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
@@ -530,18 +532,19 @@
             margin-top: 8px; margin-bottom: 12px;
             background: linear-gradient(
                 135deg,
-                rgba(212, 175, 55, 0.64) 0%,
-                rgba(234, 217, 183, 0.48) 46%,
-                rgba(201, 154, 74, 0.72) 100%
+                rgba(201, 154, 74, 0.50) 0%,
+                rgba(212, 175, 55, 0.36) 48%,
+                rgba(182, 134, 48, 0.56) 100%
             );
-            backdrop-filter: blur(16px) saturate(160%);
-            -webkit-backdrop-filter: blur(16px) saturate(160%);
-            border: 1.2px solid rgba(212, 175, 55, 0.85);
-            color: #251C12;
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            border: 1px solid rgba(212, 175, 55, 0.78);
+            color: #FFFFFF;
+            text-shadow: 0 1px 3px rgba(110, 74, 16, 0.44);
             box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.94),
-                inset 0 -2px 4px rgba(158, 114, 30, 0.28),
-                0 10px 24px rgba(186, 138, 42, 0.26);
+                inset 0 2px 3px rgba(255, 255, 255, 0.9),
+                inset 0 -2px 4px rgba(145, 102, 24, 0.25),
+                0 10px 24px rgba(186, 138, 42, 0.22);
             display: flex; align-items: center; justify-content: center; gap: 8px;
             position: relative; z-index: 20; cursor: pointer;
             overflow: hidden;
@@ -566,11 +569,14 @@
         }
         .pay-option-btn:active { transform: scale(0.97); }
         .pay-option-btn.selected {
-            background: linear-gradient(135deg, #EAD9B7 0%, #D4AF37 50%, #C99A4A 100%);
-            border-color: rgba(255, 255, 255, 0.85);
-            color: #ffffff;
+            background: linear-gradient(135deg, rgba(201, 154, 74, 0.48) 0%, rgba(212, 175, 55, 0.34) 50%, rgba(182, 134, 48, 0.54) 100%);
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            border-color: rgba(212, 175, 55, 0.78);
+            color: #FFFFFF;
+            text-shadow: 0 1px 3px rgba(110, 74, 16, 0.42);
             font-weight: 700;
-            box-shadow: 0 8px 22px rgba(201, 154, 74, 0.4);
+            box-shadow: 0 8px 22px rgba(201, 154, 74, 0.24);
         }
 
         .pay-method-icon {
