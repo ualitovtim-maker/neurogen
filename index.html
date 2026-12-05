@@ -29,6 +29,7 @@
         setTimeout(tgInit, 500);
     </script>
     <script src="tailwind.js"></script>
+    <script src="tgs-player.js" defer></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
@@ -39,23 +40,21 @@
             --content-safe-top: 0px;
             --white: #FFFFFF;
             --pearl: #F7F3EF;
-            --gold: #D4AF37;
             --champagne: #EAD9B7;
+            --gold: #D4AF37;
             --deep-gold: #C99A4A;
-            --gold-dark: #8D651E;
-            --gray: #8A8A8A;
-            --text-dark: #261D13;
-            --text-muted: #766B5E;
-            /* Динамические координаты блика при наклоне устройства (Apple gyro specular) */
-            --tilt-x: 28%;
-            --tilt-y: 12%;
-            --specular-angle: 132deg;
+            --gold-dark: #8A621B;
+            --text-dark: #251C12;
+            --text-muted: #786D60;
+            --tilt-x: 26%;
+            --tilt-y: 14%;
+            --specular-angle: 130deg;
         }
 
         html, body {
             margin: 0; padding: 0;
             width: 100%; height: 100%;
-            background-color: var(--pearl);
+            background-color: #F7F3EF;
             overflow: hidden;
         }
 
@@ -63,13 +62,13 @@
             color: var(--text-dark);
             font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
             background:
-                radial-gradient(ellipse 95% 60% at 50% -6%, rgba(255, 255, 255, 0.98) 0%, rgba(234, 217, 183, 0.42) 52%, transparent 86%),
-                radial-gradient(ellipse 80% 55% at 92% 96%, rgba(212, 175, 55, 0.16) 0%, transparent 70%),
-                linear-gradient(180deg, #FFFFFF 0%, #F7F3EF 52%, #EFE8DD 100%);
+                radial-gradient(ellipse 90% 55% at 50% -4%, rgba(255, 255, 255, 0.96) 0%, rgba(234, 217, 183, 0.45) 55%, transparent 88%),
+                radial-gradient(ellipse 85% 60% at 88% 92%, rgba(212, 175, 55, 0.22) 0%, transparent 72%),
+                linear-gradient(180deg, #FDFBF8 0%, #F7F3EF 50%, #ECE3D5 100%);
         }
 
         /* =========================================================
-           1. МНОГОСЛОЙНЫЙ ПЕРЛАМУТРОВЫЙ ФОН + ЛУЧИ + ЛЁГКАЯ ЗОЛОТАЯ ПЫЛЬ
+           1. ФОН: ЖИДКИЕ СТЕКЛЯННЫЕ ЛЕНТЫ + ГЛЯНЦЕВЫЕ МЕТАЛЛИЧЕСКИЕ ФИГУРЫ + ПЫЛЬ
            ========================================================= */
         .atmosphere-stage {
             position: fixed;
@@ -79,49 +78,7 @@
             overflow: hidden;
         }
 
-        /* Полупрозрачные стеклянные световые ленты / волны на фоне */
-        .glass-ribbon-1 {
-            position: absolute;
-            top: 26%;
-            left: -24%;
-            width: 150%;
-            height: 220px;
-            border-radius: 50%;
-            background: linear-gradient(95deg,
-                rgba(255, 255, 255, 0.05) 0%,
-                rgba(255, 255, 255, 0.68) 32%,
-                rgba(234, 217, 183, 0.36) 58%,
-                rgba(212, 175, 55, 0.14) 78%,
-                transparent 100%
-            );
-            border-top: 1px solid rgba(255, 255, 255, 0.85);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.28);
-            filter: blur(10px);
-            transform: rotate(-11deg);
-            animation: ribbonDrift1 14s ease-in-out infinite alternate;
-        }
-
-        .glass-ribbon-2 {
-            position: absolute;
-            bottom: 16%;
-            right: -24%;
-            width: 145%;
-            height: 200px;
-            border-radius: 50%;
-            background: linear-gradient(265deg,
-                transparent 0%,
-                rgba(255, 255, 255, 0.62) 38%,
-                rgba(212, 175, 55, 0.18) 65%,
-                rgba(234, 217, 183, 0.32) 85%,
-                transparent 100%
-            );
-            border-top: 1px solid rgba(212, 175, 55, 0.25);
-            filter: blur(14px);
-            transform: rotate(9deg);
-            animation: ribbonDrift2 17s ease-in-out infinite alternate;
-        }
-
-        /* Динамические мягкие световые лучи сверху */
+        /* Мягкие лучи света сверху */
         .dynamic-rays {
             position: absolute;
             top: -28%;
@@ -129,35 +86,139 @@
             width: 140%;
             height: 82%;
             background: conic-gradient(
-                from 162deg at 50% 0%,
+                from 164deg at 50% 0%,
                 transparent 0deg,
-                rgba(255, 255, 255, 0.78) 14deg,
-                rgba(212, 175, 55, 0.14) 26deg,
-                transparent 42deg,
-                rgba(255, 255, 255, 0.65) 58deg,
-                rgba(234, 217, 183, 0.3) 72deg,
-                transparent 92deg,
-                rgba(212, 175, 55, 0.12) 108deg,
-                transparent 128deg
+                rgba(255, 255, 255, 0.85) 14deg,
+                rgba(212, 175, 55, 0.16) 28deg,
+                transparent 44deg,
+                rgba(255, 255, 255, 0.72) 60deg,
+                rgba(234, 217, 183, 0.34) 76deg,
+                transparent 96deg,
+                rgba(212, 175, 55, 0.14) 112deg,
+                transparent 130deg
             );
-            filter: blur(20px);
+            filter: blur(18px);
             transform-origin: 50% 0%;
             animation: raySway 13s ease-in-out infinite alternate;
         }
 
+        /* Стеклянно-перламутровые волны */
+        .glass-ribbon-1 {
+            position: absolute;
+            top: 25%;
+            left: -22%;
+            width: 148%;
+            height: 210px;
+            border-radius: 50%;
+            background: linear-gradient(96deg,
+                rgba(255, 255, 255, 0.1) 0%,
+                rgba(255, 255, 255, 0.72) 34%,
+                rgba(234, 217, 183, 0.42) 62%,
+                rgba(212, 175, 55, 0.2) 82%,
+                transparent 100%
+            );
+            border-top: 1.5px solid rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+            filter: blur(6px);
+            transform: rotate(-10deg);
+            animation: ribbonDrift1 14s ease-in-out infinite alternate;
+        }
+
+        .glass-ribbon-2 {
+            position: absolute;
+            bottom: 15%;
+            right: -22%;
+            width: 144%;
+            height: 195px;
+            border-radius: 50%;
+            background: linear-gradient(264deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.68) 36%,
+                rgba(212, 175, 55, 0.22) 66%,
+                rgba(234, 217, 183, 0.38) 86%,
+                transparent 100%
+            );
+            border-top: 1.5px solid rgba(212, 175, 55, 0.42);
+            filter: blur(8px);
+            transform: rotate(9deg);
+            animation: ribbonDrift2 16s ease-in-out infinite alternate;
+        }
+
+        /* Глянцевые 3D металлические золотые элементы на фоне (для преломления сквозь жидкое стекло) */
+        .metal-orb-1 {
+            position: absolute;
+            top: 14%;
+            right: -18px;
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 28%,
+                #FFFDF5 0%,
+                #F4E3B4 24%,
+                #D4AF37 56%,
+                #9B7020 86%,
+                #E8D090 100%
+            );
+            box-shadow:
+                inset 0 3px 6px rgba(255, 255, 255, 0.9),
+                0 16px 32px rgba(158, 123, 30, 0.22);
+            opacity: 0.72;
+            animation: orbFloat1 9s ease-in-out infinite alternate;
+        }
+
+        .metal-ring-2 {
+            position: absolute;
+            top: 46%;
+            left: -28px;
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            border: 14px solid transparent;
+            background:
+                linear-gradient(135deg, #FFF9E6 0%, #D4AF37 45%, #8F6419 78%, #F2DFAC 100%) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            box-shadow: 0 14px 28px rgba(158, 123, 30, 0.18);
+            opacity: 0.65;
+            animation: orbFloat2 11s ease-in-out infinite alternate;
+        }
+
+        .metal-pill-3 {
+            position: absolute;
+            bottom: 22%;
+            right: 6%;
+            width: 74px;
+            height: 28px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #FFFDF6 0%, #EAD39C 35%, #C99A4A 75%, #F5E6BE 100%);
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.92),
+                0 10px 22px rgba(158, 123, 30, 0.2);
+            transform: rotate(-24deg);
+            opacity: 0.68;
+            animation: orbFloat1 10s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes orbFloat1 {
+            0% { transform: translate3d(0, 0, 0) rotate(-24deg); }
+            100% { transform: translate3d(-8px, -14px, 0) rotate(-18deg); }
+        }
+        @keyframes orbFloat2 {
+            0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            100% { transform: translate3d(10px, 12px, 0) rotate(14deg); }
+        }
         @keyframes raySway {
-            0% { transform: rotate(-4deg) scale(1); opacity: 0.78; }
+            0% { transform: rotate(-4deg) scale(1); opacity: 0.82; }
             100% { transform: rotate(4deg) scale(1.05); opacity: 1; }
         }
-
         @keyframes ribbonDrift1 {
-            0% { transform: translate3d(-2%, 0, 0) rotate(-11deg); }
-            100% { transform: translate3d(2%, -12px, 0) rotate(-8deg); }
+            0% { transform: translate3d(-2%, 0, 0) rotate(-10deg); }
+            100% { transform: translate3d(2%, -10px, 0) rotate(-7deg); }
         }
-
         @keyframes ribbonDrift2 {
             0% { transform: translate3d(2%, 0, 0) rotate(9deg); }
-            100% { transform: translate3d(-2%, 12px, 0) rotate(12deg); }
+            100% { transform: translate3d(-2%, 10px, 0) rotate(12deg); }
         }
 
         #dust-canvas {
@@ -169,48 +230,50 @@
         }
 
         /* =========================================================
-           2. МАТЕРИАЛЫ: FROSTED GLASS, CLEAR GLASS & SPECULAR EDGE
+           2. НАСТОЯЩЕЕ ЖИДКОЕ СТЕКЛО (APPLE LIQUID GLASS / CLEAR WATER GLASS)
+           Прозрачное, с лёгким преломлением, бликами по контуру и минимальной молочностью
            ========================================================= */
-        /* Матовое полупрозрачное iOS-стекло (55-72% white + blur 24px + edge lighting + specular reflection) */
-        .frosted-glass {
+        .liquid-glass {
             position: relative;
             background: linear-gradient(
                 var(--specular-angle),
-                rgba(255, 255, 255, 0.76) 0%,
-                rgba(255, 255, 255, 0.56) 48%,
-                rgba(247, 243, 239, 0.66) 100%
+                rgba(255, 255, 255, 0.34) 0%,
+                rgba(255, 255, 255, 0.14) 46%,
+                rgba(234, 217, 183, 0.18) 100%
             );
-            backdrop-filter: blur(24px) saturate(145%);
-            -webkit-backdrop-filter: blur(24px) saturate(145%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(11px) saturate(165%) brightness(1.03);
+            -webkit-backdrop-filter: blur(11px) saturate(165%) brightness(1.03);
+            border: 1px solid rgba(255, 255, 255, 0.78);
             box-shadow:
-                0 16px 38px rgba(158, 123, 30, 0.09),
-                0 3px 10px rgba(44, 34, 23, 0.04),
-                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
-                inset 0 -1px 2px rgba(212, 175, 55, 0.28);
+                0 12px 30px rgba(145, 110, 28, 0.10),
+                0 2px 8px rgba(37, 28, 18, 0.04),
+                inset 0 2px 2px rgba(255, 255, 255, 0.95),
+                inset 0 -1.5px 2.5px rgba(212, 175, 55, 0.34),
+                inset 2px 0 3px rgba(255, 255, 255, 0.45);
             overflow: hidden;
         }
 
-        /* Глянцевое прозрачное стекло для компактных контролов, бейджей, капсул */
-        .clear-glass {
+        /* Чуть более плотное прозрачное стекло для карточек с текстом (чтобы читаемость оставалась идеальной) */
+        .liquid-glass-card {
             position: relative;
             background: linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.64) 0%,
-                rgba(255, 255, 255, 0.34) 55%,
-                rgba(234, 217, 183, 0.28) 100%
+                var(--specular-angle),
+                rgba(255, 255, 255, 0.46) 0%,
+                rgba(255, 255, 255, 0.22) 52%,
+                rgba(247, 243, 239, 0.32) 100%
             );
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(13px) saturate(160%) brightness(1.02);
+            -webkit-backdrop-filter: blur(13px) saturate(160%) brightness(1.02);
+            border: 1px solid rgba(255, 255, 255, 0.84);
             box-shadow:
-                0 8px 22px rgba(158, 123, 30, 0.09),
-                0 2px 6px rgba(38, 29, 19, 0.04),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-                inset 0 -1px 1.5px rgba(201, 154, 74, 0.32);
+                0 14px 34px rgba(145, 110, 28, 0.10),
+                0 3px 10px rgba(37, 28, 18, 0.04),
+                inset 0 2px 2px rgba(255, 255, 255, 0.96),
+                inset 0 -1.5px 2.5px rgba(212, 175, 55, 0.36);
+            overflow: hidden;
         }
 
-        /* Слой живого отражения угла/края при наклоне телефона (Apple Specular Reflection) */
+        /* Живой световой блик на стекле при наклоне телефона */
         .glass-specular::after {
             content: '';
             position: absolute;
@@ -218,29 +281,29 @@
             border-radius: inherit;
             pointer-events: none;
             background: radial-gradient(
-                circle 170px at var(--tilt-x) var(--tilt-y),
-                rgba(255, 255, 255, 0.72) 0%,
-                rgba(234, 217, 183, 0.26) 42%,
-                transparent 78%
+                circle 160px at var(--tilt-x) var(--tilt-y),
+                rgba(255, 255, 255, 0.85) 0%,
+                rgba(234, 217, 183, 0.32) 38%,
+                transparent 75%
             );
-            mix-blend-mode: soft-light;
-            transition: background 0.12s ease-out;
+            mix-blend-mode: overlay;
+            transition: background 0.1s ease-out;
             z-index: 3;
         }
 
-        /* Тонкая золотисто-перламутровая контурная обводка краёв */
+        /* Стеклянный контур-фаска по краям */
         .glass-edge-rim::before {
             content: '';
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            padding: 1px;
+            padding: 1.2px;
             background: linear-gradient(
                 var(--specular-angle),
-                rgba(255, 255, 255, 0.98) 0%,
-                rgba(212, 175, 55, 0.45) 38%,
-                rgba(255, 255, 255, 0.45) 68%,
-                rgba(201, 154, 74, 0.65) 100%
+                rgba(255, 255, 255, 1) 0%,
+                rgba(212, 175, 55, 0.52) 36%,
+                rgba(255, 255, 255, 0.5) 66%,
+                rgba(201, 154, 74, 0.72) 100%
             );
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
@@ -316,8 +379,14 @@
         }
         .icon-btn:active { transform: scale(0.92); }
 
+        .token-tgs-box {
+            width: 20px; height: 20px;
+            display: inline-flex; align-items: center; justify-content: center;
+            flex-shrink: 0; overflow: hidden;
+        }
+
         /* =========================================================
-           4. СТЕКЛЯННЫЕ ПЕРЕКЛЮЧАТЕЛИ (LIQUID GLASS + CHAMPAGNE GOLD)
+           4. ПЕРЕКЛЮЧАТЕЛИ: ЖИДКОЕ СТЕКЛО + ПОЛИРОВАННОЕ ЗОЛОТО
            ========================================================= */
         .liquid-segment {
             position: relative;
@@ -334,12 +403,18 @@
             left: 4px;
             width: calc(50% - 4px);
             border-radius: 9999px;
-            background: linear-gradient(135deg, #EAD9B7 0%, #D4AF37 46%, #C99A4A 100%);
-            border: 1px solid rgba(255, 255, 255, 0.72);
+            background: linear-gradient(
+                130deg,
+                #E7D19C 0%,
+                #F5E7C1 24%,
+                #D4AF37 54%,
+                #C99A4A 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.82),
-                inset 0 -2px 4px rgba(133, 92, 22, 0.3),
-                0 6px 18px rgba(201, 154, 74, 0.38);
+                inset 0 2px 3px rgba(255, 255, 255, 0.88),
+                inset 0 -2px 4px rgba(133, 92, 22, 0.32),
+                0 6px 18px rgba(201, 154, 74, 0.4);
             transition: transform 0.42s cubic-bezier(0.22, 1.24, 0.36, 1);
             z-index: 1;
             pointer-events: none;
@@ -370,10 +445,9 @@
 
         .liquid-option.active {
             color: #FFFFFF;
-            text-shadow: 0 1px 2px rgba(105, 72, 14, 0.35);
+            text-shadow: 0 1px 2px rgba(105, 72, 14, 0.36);
         }
 
-        /* Второй переключатель: По своему запросу / По шаблону */
         .sub-segment {
             position: relative;
             display: flex;
@@ -390,11 +464,17 @@
             left: 4px;
             width: calc(50% - 4px);
             border-radius: 9999px;
-            background: linear-gradient(135deg, #E6CE94 0%, #D4AF37 52%, #C99A4A 100%);
-            border: 1px solid rgba(255, 255, 255, 0.72);
+            background: linear-gradient(
+                130deg,
+                #E7D19C 0%,
+                #F5E7C1 24%,
+                #D4AF37 54%,
+                #C99A4A 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.8),
-                0 5px 14px rgba(201, 154, 74, 0.32);
+                inset 0 1.5px 2.5px rgba(255, 255, 255, 0.86),
+                0 5px 15px rgba(201, 154, 74, 0.34);
             transition: transform 0.38s cubic-bezier(0.22, 1.2, 0.36, 1);
             z-index: 1;
             pointer-events: none;
@@ -425,7 +505,7 @@
 
         .sub-option.active {
             color: #FFFFFF;
-            text-shadow: 0 1px 2px rgba(105, 72, 14, 0.3);
+            text-shadow: 0 1px 2px rgba(105, 72, 14, 0.32);
         }
 
         .content-area {
@@ -447,10 +527,10 @@
             font-family: inherit;
             position: relative; z-index: 5;
         }
-        textarea::placeholder { color: #968B7E; font-weight: 400; }
+        textarea::placeholder { color: #8D8275; font-weight: 400; }
 
         /* =========================================================
-           5. ФОРМАТ РЕЗУЛЬТАТА И ЗАГРУЗКА ФОТО
+           5. ФОРМАТ РЕЗУЛЬТАТА И КНОПКА ЗАГРУЗКИ ФОТО (ЖИДКОЕ СТЕКЛО + ПУНКТИР)
            ========================================================= */
         .format-selector { display: flex; gap: 10px; width: 100%; }
         .format-btn {
@@ -468,30 +548,50 @@
         .format-btn.active {
             background: linear-gradient(135deg, #EAD9B7 0%, #D4AF37 48%, #C99A4A 100%);
             color: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.78),
-                0 8px 20px rgba(201, 154, 74, 0.35);
+                inset 0 2px 3px rgba(255, 255, 255, 0.84),
+                0 8px 20px rgba(201, 154, 74, 0.36);
             text-shadow: 0 1px 2px rgba(105, 72, 14, 0.28);
         }
         .format-icon { display: block; margin: 0 auto 6px; border: 2px solid currentColor; border-radius: 4px; }
 
         .upload-row { display: flex; gap: 12px; align-items: center; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
-        .upload-btn {
-            width: 86px; height: 86px;
+
+        /* Кнопка загрузки фото/видео: прозрачное жидкое стекло + золотистый пунктир */
+        .upload-liquid-btn {
+            position: relative;
+            width: 88px;
+            height: 88px;
             border-radius: 24px;
-            border: 1.5px dashed rgba(201, 154, 74, 0.75);
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: transform 0.2s ease;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.38) 0%,
+                rgba(255, 255, 255, 0.14) 50%,
+                rgba(234, 217, 183, 0.22) 100%
+            );
+            backdrop-filter: blur(12px) saturate(170%) brightness(1.04);
+            -webkit-backdrop-filter: blur(12px) saturate(170%) brightness(1.04);
+            border: 1.5px dashed rgba(212, 175, 55, 0.82);
+            box-shadow:
+                0 12px 26px rgba(158, 123, 30, 0.12),
+                inset 0 2px 3px rgba(255, 255, 255, 0.95),
+                inset 0 -2px 4px rgba(212, 175, 55, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            overflow: hidden;
         }
-        .upload-btn:active { transform: scale(0.95); }
+        .upload-liquid-btn:active { transform: scale(0.95); }
 
         .img-thumb {
-            width: 86px; height: 86px;
+            width: 88px; height: 88px;
             border-radius: 24px;
-            border: 1.5px solid rgba(212, 175, 55, 0.8);
+            border: 1.5px solid rgba(212, 175, 55, 0.85);
             position: relative; overflow: hidden;
-            box-shadow: 0 8px 20px rgba(158, 123, 30, 0.14);
+            box-shadow: 0 10px 22px rgba(158, 123, 30, 0.16);
         }
         .img-thumb img, .img-thumb video { width: 100%; height: 100%; object-fit: cover; }
 
@@ -499,8 +599,9 @@
             position: absolute; top: 5px; right: 5px; width: 22px; height: 22px;
             border-radius: 9999px; display: flex; align-items: center; justify-content: center;
             color: var(--text-dark); font-size: 10px; font-weight: 800; cursor: pointer;
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid rgba(212, 175, 55, 0.5);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.55);
             z-index: 6;
         }
 
@@ -515,18 +616,18 @@
             background: linear-gradient(
                 125deg,
                 #DFC684 0%,
-                #F3E5BE 22%,
+                #F5E7C1 22%,
                 #D4AF37 50%,
                 #C99A4A 78%,
                 #E8D39E 100%
             );
-            border: 1px solid rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.86);
             color: #FFFFFF;
-            text-shadow: 0 1px 3px rgba(105, 72, 14, 0.35);
+            text-shadow: 0 1px 3px rgba(105, 72, 14, 0.36);
             box-shadow:
-                inset 0 2px 4px rgba(255, 255, 255, 0.85),
-                inset 0 -2px 5px rgba(133, 92, 22, 0.32),
-                0 10px 26px rgba(201, 154, 74, 0.4);
+                inset 0 2px 4px rgba(255, 255, 255, 0.88),
+                inset 0 -2px 5px rgba(133, 92, 22, 0.34),
+                0 10px 26px rgba(201, 154, 74, 0.42);
             display: flex; align-items: center; justify-content: center; gap: 8px;
             position: relative; z-index: 20; cursor: pointer;
             overflow: hidden;
@@ -552,20 +653,15 @@
         .pay-option-btn:active { transform: scale(0.97); }
         .pay-option-btn.selected {
             background: linear-gradient(135deg, #EAD9B7 0%, #D4AF37 50%, #C99A4A 100%);
-            border-color: rgba(255, 255, 255, 0.8);
+            border-color: rgba(255, 255, 255, 0.85);
             color: #ffffff;
             font-weight: 700;
-            box-shadow: 0 8px 22px rgba(201, 154, 74, 0.38);
+            box-shadow: 0 8px 22px rgba(201, 154, 74, 0.4);
         }
 
         .pay-method-icon {
             width: 24px; height: 24px;
             border-radius: 7px; object-fit: cover; flex-shrink: 0;
-        }
-
-        .token-icon-webm {
-            width: 20px; height: 20px;
-            object-fit: contain; display: inline-block; flex-shrink: 0;
         }
 
         /* =========================================================
@@ -609,15 +705,16 @@
             background: linear-gradient(135deg, #EAD9B7, #D4AF37, #C99A4A);
             display: flex; align-items: center; justify-content: center;
             font-size: 26px; font-weight: 800; color: white;
-            overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.85);
+            overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.88);
             box-shadow: 0 8px 20px rgba(201, 154, 74, 0.28);
             flex-shrink: 0; position: relative;
         }
         .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
         .id-rectangle {
-            background: rgba(247, 243, 239, 0.72);
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(255, 255, 255, 0.36);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.48);
             border-radius: 16px;
             padding: 12px 14px;
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -690,9 +787,9 @@
 
         .pay-modal-backdrop {
             position: fixed; inset: 0;
-            background: rgba(38, 29, 19, 0.38);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(37, 28, 18, 0.34);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             z-index: 8000;
             display: none; align-items: center; justify-content: center;
             padding: 20px; opacity: 0; transition: opacity 0.25s ease;
@@ -709,30 +806,33 @@
     </style>
 </head>
 <body>
-    <!-- МНОГОСЛОЙНЫЙ СТЕКЛЯННЫЙ ФОН С ДИНАМИЧЕСКИМИ ЛУЧАМИ И ПЫЛЬЮ -->
+    <!-- ФОН: СВЕТОВЫЕ ЛУЧИ + ЖИДКИЕ СТЕКЛЯННЫЕ ВОЛНЫ + ГЛЯНЦЕВЫЕ МЕТАЛЛИЧЕСКИЕ ЭЛЕМЕНТЫ + ЗОЛОТАЯ ПЫЛЬ -->
     <div class="atmosphere-stage">
         <div class="dynamic-rays"></div>
         <div class="glass-ribbon-1"></div>
         <div class="glass-ribbon-2"></div>
+        <div class="metal-orb-1"></div>
+        <div class="metal-ring-2"></div>
+        <div class="metal-pill-3"></div>
         <canvas id="dust-canvas"></canvas>
     </div>
 
-    <div id="toast-msg" class="liquid-toast frosted-glass glass-edge-rim">Уведомление</div>
+    <div id="toast-msg" class="liquid-toast liquid-glass-card glass-edge-rim">Уведомление</div>
 
     <!-- МОДАЛКА НЕХВАТКИ БАЛАНСА -->
     <div id="insufficient-modal" class="pay-modal-backdrop" onclick="closeInsufficientModal(event)">
-        <div class="pay-modal-rect frosted-glass glass-edge-rim glass-specular" onclick="event.stopPropagation()">
+        <div class="pay-modal-rect liquid-glass-card glass-edge-rim glass-specular" onclick="event.stopPropagation()">
             <div class="flex items-center gap-3 mb-2.5">
-                <div class="w-10 h-10 rounded-full clear-glass flex items-center justify-center flex-shrink-0">
-                    <video autoplay loop muted playsinline src="token.tgs" style="width: 22px; height: 22px;"></video>
+                <div class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 24px; height: 24px;"></tgs-player>
                 </div>
-                <h3 class="text-base font-extrabold text-[#261D13] leading-tight">Недостаточно токенов</h3>
+                <h3 class="text-base font-extrabold text-[#251C12] leading-tight">Недостаточно токенов</h3>
             </div>
-            <p id="insufficient-modal-desc" class="text-[13px] text-[#766B5E] leading-relaxed mb-5">
+            <p id="insufficient-modal-desc" class="text-[13px] text-[#786D60] leading-relaxed mb-5">
                 На вашем балансе недостаточно токенов для запуска этой генерации. Пополните баланс, чтобы продолжить!
             </p>
             <div class="flex gap-2.5">
-                <button onclick="closeInsufficientModal()" class="flex-1 py-3 rounded-full clear-glass text-xs font-semibold text-[#766B5E] cursor-pointer">
+                <button onclick="closeInsufficientModal()" class="flex-1 py-3 rounded-full liquid-glass text-xs font-semibold text-[#786D60] cursor-pointer">
                     Позже
                 </button>
                 <button onclick="goToTopupFromInsufficient()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-[#DEC068] to-[#C99A4A] text-xs font-bold text-white shadow-md cursor-pointer">
@@ -744,14 +844,14 @@
 
     <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ СПОСОБА ОПЛАТЫ -->
     <div id="pay-confirm-modal" class="pay-modal-backdrop" onclick="closePayConfirmModal(event)">
-        <div class="pay-modal-rect frosted-glass glass-edge-rim glass-specular" onclick="event.stopPropagation()">
+        <div class="pay-modal-rect liquid-glass-card glass-edge-rim glass-specular" onclick="event.stopPropagation()">
             <div class="flex items-center gap-3 mb-3">
                 <img id="pay-modal-icon" src="/sbp.png" alt="" class="w-8 h-8 rounded-lg object-cover">
-                <h3 id="pay-modal-title" class="text-base font-bold text-[#261D13] leading-tight">Пополнение баланса</h3>
+                <h3 id="pay-modal-title" class="text-base font-bold text-[#251C12] leading-tight">Пополнение баланса</h3>
             </div>
-            <p id="pay-modal-desc" class="text-[13px] text-[#766B5E] leading-relaxed mb-5"></p>
+            <p id="pay-modal-desc" class="text-[13px] text-[#786D60] leading-relaxed mb-5"></p>
             <div class="flex gap-2.5">
-                <button onclick="closePayConfirmModal()" class="flex-1 py-3 rounded-full clear-glass text-sm font-semibold text-[#766B5E] cursor-pointer">
+                <button onclick="closePayConfirmModal()" class="flex-1 py-3 rounded-full liquid-glass text-sm font-semibold text-[#786D60] cursor-pointer">
                     Отмена
                 </button>
                 <button id="pay-modal-confirm-btn" onclick="confirmSelectedPayment()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-[#DEC068] to-[#C99A4A] text-sm font-bold text-white shadow-md cursor-pointer">
@@ -765,21 +865,23 @@
     <div id="screen-create" class="screen active">
         <div class="header">
             <div class="top-bar">
-                <button class="history-pill clear-glass glass-edge-rim glass-specular" onclick="switchScreen('screen-history'); loadHistory();" title="История">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <button class="history-pill liquid-glass glass-edge-rim glass-specular" onclick="switchScreen('screen-history'); loadHistory();" title="История">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="9"></circle>
                         <polyline points="12 7 12 12 15 14"></polyline>
                     </svg>
                     <span>История</span>
                 </button>
                 <div class="header-right">
-                    <div class="balance-badge clear-glass glass-edge-rim glass-specular" onclick="openTopupScreen('screen-create')" title="Пополнить баланс">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
+                    <div class="balance-badge liquid-glass glass-edge-rim glass-specular" onclick="openTopupScreen('screen-create')" title="Пополнить баланс">
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
                         <span id="token-balance">--</span>
-                        <span style="color: #8D651E; font-weight: 800; margin-left: 2px;">+</span>
+                        <span style="color: #8A621B; font-weight: 800; margin-left: 2px;">+</span>
                     </div>
-                    <div class="icon-btn clear-glass glass-edge-rim glass-specular" onclick="openProfileScreen('screen-create')" title="Профиль">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="icon-btn liquid-glass glass-edge-rim glass-specular" onclick="openProfileScreen('screen-create')" title="Профиль">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
@@ -788,7 +890,7 @@
             </div>
 
             <!-- Переключатель Фото / Видео -->
-            <div class="liquid-segment frosted-glass glass-edge-rim glass-specular" id="media-mode-segment" data-active="0">
+            <div class="liquid-segment liquid-glass glass-edge-rim glass-specular" id="media-mode-segment" data-active="0">
                 <div class="liquid-thumb"></div>
                 <div class="liquid-option active" id="mode-btn-photo" onclick="setMediaMode('photo')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -810,7 +912,7 @@
 
         <div class="content-area" style="padding-bottom: 100px;">
             <!-- Второй переключатель: По своему запросу / По шаблону -->
-            <div class="sub-segment frosted-glass glass-edge-rim glass-specular" id="source-mode-segment" data-active="0">
+            <div class="sub-segment liquid-glass glass-edge-rim glass-specular" id="source-mode-segment" data-active="0">
                 <div class="sub-thumb"></div>
                 <div class="sub-option active" id="sub-btn-custom" onclick="setSourceMode('custom')">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -832,12 +934,12 @@
             <!-- БЛОК A: ПО СВОЕМУ ЗАПРОСУ -->
             <div id="custom-gen-block" class="flex-1 flex flex-col">
                 <div class="mb-4 flex flex-col items-center text-center">
-                    <h2 id="upload-title" class="mb-1 text-[15px] font-bold text-[#261D13]">Исходная фотография</h2>
-                    <div id="upload-subtitle" class="text-[11px] text-[#766B5E] mb-2">Добавить фото для переноса образа (Макс. 3)</div>
+                    <h2 id="upload-title" class="mb-1 text-[15px] font-bold text-[#251C12]">Исходная фотография</h2>
+                    <div id="upload-subtitle" class="text-[11px] text-[#786D60] mb-2">Добавить фото для переноса образа (Макс. 3)</div>
                     
                     <div class="upload-row w-full justify-center" id="upload-row">
-                        <div id="add-photo-btn" class="upload-btn frosted-glass glass-specular" onclick="document.getElementById('file-input').click()">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8D651E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <div id="add-photo-btn" class="upload-liquid-btn glass-specular" onclick="document.getElementById('file-input').click()">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A621B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                                 <circle cx="12" cy="13" r="4"></circle>
                             </svg>
@@ -846,29 +948,29 @@
                     <input type="file" id="file-input" accept="image/*,video/*" multiple style="display:none" onchange="previewImage(event, false)">
                 </div>
 
-                <div class="glass-card frosted-glass glass-edge-rim glass-specular mb-4 relative">
-                    <h2 id="prompt-box-title" class="mb-2 text-[14px] font-bold text-[#261D13]">Что будем создавать?</h2>
+                <div class="glass-card liquid-glass-card glass-edge-rim glass-specular mb-4 relative">
+                    <h2 id="prompt-box-title" class="mb-2 text-[14px] font-bold text-[#251C12]">Что будем создавать?</h2>
                     <div class="relative w-full">
                         <textarea id="prompt-input" class="pr-8" placeholder="Например: реалистичная фотография меня в светлом костюме на закате..."></textarea>
                         
-                        <div id="clear-prompt-btn" style="display: none; position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 9999px; background: rgba(212,175,55,0.18); cursor: pointer; align-items: center; justify-content: center; z-index: 10;" onclick="clearPrompt()">
-                            <svg width="14" height="14" stroke="#261D13" stroke-width="2" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12"/></svg>
+                        <div id="clear-prompt-btn" style="display: none; position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 9999px; background: rgba(212,175,55,0.2); cursor: pointer; align-items: center; justify-content: center; z-index: 10;" onclick="clearPrompt()">
+                            <svg width="14" height="14" stroke="#251C12" stroke-width="2" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12"/></svg>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-auto mb-2 w-full flex flex-col items-center">
-                    <h2 class="mb-2.5 text-[12px] font-bold text-[#766B5E] text-center uppercase tracking-wider">Формат результата</h2>
+                    <h2 class="mb-2.5 text-[12px] font-bold text-[#786D60] text-center uppercase tracking-wider">Формат результата</h2>
                     <div class="format-selector" id="format-selector-custom">
-                        <div class="format-btn frosted-glass glass-edge-rim glass-specular active" onclick="setFormat('portrait', this)">
+                        <div class="format-btn liquid-glass glass-edge-rim glass-specular active" onclick="setFormat('portrait', this)">
                             <div class="format-icon" style="width: 14px; height: 20px;"></div>
                             Портрет
                         </div>
-                        <div class="format-btn frosted-glass glass-edge-rim glass-specular" onclick="setFormat('square', this)">
+                        <div class="format-btn liquid-glass glass-edge-rim glass-specular" onclick="setFormat('square', this)">
                             <div class="format-icon" style="width: 18px; height: 18px;"></div>
                             Квадрат
                         </div>
-                        <div class="format-btn frosted-glass glass-edge-rim glass-specular" onclick="setFormat('landscape', this)">
+                        <div class="format-btn liquid-glass glass-edge-rim glass-specular" onclick="setFormat('landscape', this)">
                             <div class="format-icon" style="width: 22px; height: 14px;"></div>
                             Пейзаж
                         </div>
@@ -879,33 +981,33 @@
             <!-- БЛОК B: СПИСОК ШАБЛОНОВ -->
             <div id="templates-list-block" style="display: none;" class="flex-1 flex flex-col">
                 <div id="templates-container" class="w-full">
-                    <div class="text-center text-[#766B5E] text-xs py-10">Загрузка шаблонов...</div>
+                    <div class="text-center text-[#786D60] text-xs py-10">Загрузка шаблонов...</div>
                 </div>
             </div>
 
             <!-- БЛОК C: ДЕТАЛЬНЫЙ ЭКРАН ВЫБРАННОГО ШАБЛОНА -->
             <div id="template-detail-block" style="display: none;" class="flex-1 flex flex-col">
                 <div class="flex items-center gap-2.5 mb-3">
-                    <button onclick="closeTemplateDetail()" class="px-3.5 py-1.5 rounded-full clear-glass glass-edge-rim text-xs font-bold text-[#261D13] cursor-pointer">
+                    <button onclick="closeTemplateDetail()" class="px-3.5 py-1.5 rounded-full liquid-glass glass-edge-rim text-xs font-bold text-[#251C12] cursor-pointer">
                         ◀ Все шаблоны
                     </button>
-                    <div class="text-xs font-bold text-[#8D651E] truncate" id="tpl-detail-badge">Шаблон</div>
+                    <div class="text-xs font-bold text-[#8A621B] truncate" id="tpl-detail-badge">Шаблон</div>
                 </div>
 
-                <div class="tpl-preview-banner frosted-glass glass-edge-rim glass-specular">
+                <div class="tpl-preview-banner liquid-glass-card glass-edge-rim glass-specular">
                     <img id="tpl-detail-img" src="" alt="Шаблон">
                     <div class="p-3.5">
-                        <div class="text-base font-extrabold text-[#261D13] mb-1" id="tpl-detail-name">Название шаблона</div>
-                        <div class="text-xs text-[#766B5E] leading-relaxed" id="tpl-detail-desc">Описание шаблона</div>
+                        <div class="text-base font-extrabold text-[#251C12] mb-1" id="tpl-detail-name">Название шаблона</div>
+                        <div class="text-xs text-[#786D60] leading-relaxed" id="tpl-detail-desc">Описание шаблона</div>
                     </div>
                 </div>
 
-                <div class="glass-card frosted-glass glass-edge-rim glass-specular flex flex-col items-center text-center mb-3">
-                    <h2 class="mb-1 text-[14px] font-bold text-[#261D13]">Ваша исходная фотография</h2>
-                    <div class="text-[11px] text-[#766B5E] mb-2">Загрузите до 3 фото с чётким лицом</div>
+                <div class="glass-card liquid-glass-card glass-edge-rim glass-specular flex flex-col items-center text-center mb-3">
+                    <h2 class="mb-1 text-[14px] font-bold text-[#251C12]">Ваша исходная фотография</h2>
+                    <div class="text-[11px] text-[#786D60] mb-2">Загрузите до 3 фото с чётким лицом</div>
                     <div class="upload-row w-full justify-center" id="tpl-upload-row">
-                        <div id="tpl-add-photo-btn" class="upload-btn frosted-glass" onclick="document.getElementById('tpl-file-input').click()">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8D651E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <div id="tpl-add-photo-btn" class="upload-liquid-btn glass-specular" onclick="document.getElementById('tpl-file-input').click()">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8A621B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                                 <circle cx="12" cy="13" r="4"></circle>
                             </svg>
@@ -915,17 +1017,17 @@
                 </div>
 
                 <div class="mt-auto mb-2 w-full flex flex-col items-center">
-                    <h2 class="mb-2.5 text-[12px] font-bold text-[#766B5E] text-center uppercase tracking-wider">Формат результата</h2>
+                    <h2 class="mb-2.5 text-[12px] font-bold text-[#786D60] text-center uppercase tracking-wider">Формат результата</h2>
                     <div class="format-selector" id="format-selector-tpl">
-                        <div class="format-btn frosted-glass glass-edge-rim active" onclick="setFormat('portrait', this)">
+                        <div class="format-btn liquid-glass glass-edge-rim active" onclick="setFormat('portrait', this)">
                             <div class="format-icon" style="width: 14px; height: 20px;"></div>
                             Портрет
                         </div>
-                        <div class="format-btn frosted-glass glass-edge-rim" onclick="setFormat('square', this)">
+                        <div class="format-btn liquid-glass glass-edge-rim" onclick="setFormat('square', this)">
                             <div class="format-icon" style="width: 18px; height: 18px;"></div>
                             Квадрат
                         </div>
-                        <div class="format-btn frosted-glass glass-edge-rim" onclick="setFormat('landscape', this)">
+                        <div class="format-btn liquid-glass glass-edge-rim" onclick="setFormat('landscape', this)">
                             <div class="format-icon" style="width: 22px; height: 14px;"></div>
                             Пейзаж
                         </div>
@@ -934,7 +1036,7 @@
             </div>
         </div>
         
-        <div id="create-bottom-bar" style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(247, 243, 239, 0.92) 55%, transparent); z-index: 999; pointer-events: none;">
+        <div id="create-bottom-bar" style="position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 16px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(247, 243, 239, 0.88) 52%, transparent); z-index: 999; pointer-events: none;">
             <button id="main-gen-btn" class="main-btn glass-specular" style="margin: 0; pointer-events: auto;" onclick="generateImage(false)">Сгенерировать (1 токен)</button>
         </div>
     </div>
@@ -948,12 +1050,12 @@
         </div>
         <div class="content-area flex flex-col justify-start text-center pt-2">
             <div class="flex-1 flex flex-col justify-start text-center w-full">
-                <div id="loading-placeholder" class="w-full mb-6 frosted-glass glass-edge-rim">
+                <div id="loading-placeholder" class="w-full mb-6 liquid-glass-card glass-edge-rim">
                     <div class="matrix-bg"></div>
                 </div>
                 
-                <h2 id="loading-title" class="text-[18px] font-extrabold text-[#261D13] mb-2 tracking-wide">Генерируем изображение...</h2>
-                <p class="text-[12px] font-medium text-[#766B5E]">Не закрывайте мини-приложение до конца генерации</p>
+                <h2 id="loading-title" class="text-[18px] font-extrabold text-[#251C12] mb-2 tracking-wide">Генерируем изображение...</h2>
+                <p class="text-[12px] font-medium text-[#786D60]">Не закрывайте мини-приложение до конца генерации</p>
             </div>
         </div>
     </div>
@@ -962,17 +1064,19 @@
     <div id="screen-result" class="screen">
         <div class="header">
             <div class="top-bar" style="justify-content: flex-start; gap: 16px;">
-                <div class="icon-btn clear-glass glass-edge-rim" onclick="goBackFromResult()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div class="icon-btn liquid-glass glass-edge-rim" onclick="goBackFromResult()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
                 <div class="header-right">
-                    <div class="balance-badge clear-glass glass-edge-rim" onclick="openTopupScreen('screen-result')">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
+                    <div class="balance-badge liquid-glass glass-edge-rim" onclick="openTopupScreen('screen-result')">
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
                         <span id="token-balance-res">--</span>
-                        <span style="color: #8D651E; font-weight: 800; margin-left: 2px;">+</span>
+                        <span style="color: #8A621B; font-weight: 800; margin-left: 2px;">+</span>
                     </div>
-                    <div class="icon-btn clear-glass glass-edge-rim" onclick="openProfileScreen('screen-result')">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="icon-btn liquid-glass glass-edge-rim" onclick="openProfileScreen('screen-result')">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
@@ -982,29 +1086,32 @@
         </div>
         
         <div class="content-area flex flex-col justify-start text-center">
-            <p id="result-zoom-hint" class="text-[11px] mb-2 font-medium text-[#766B5E]">Нажми на фото, чтобы развернуть</p>
+            <p id="result-zoom-hint" class="text-[11px] mb-2 font-medium text-[#786D60]">Нажми на фото, чтобы развернуть</p>
             
             <div style="position: relative; display: inline-block; width: 100%; touch-action: pan-y;" id="result-zoom-area">
-                <img id="result-image" class="w-full rounded-[24px] mb-5 shadow-[0_14px_34px_rgba(158,123,30,0.2)] cursor-pointer object-cover border border-white/80" style="transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);" src="" onclick="openFullscreenModal()">
-                <video id="result-video" controls playsinline class="w-full rounded-[24px] mb-5 shadow-[0_14px_34px_rgba(158,123,30,0.2)] border border-white/80" style="display: none;"></video>
+                <img id="result-image" class="w-full rounded-[24px] mb-5 shadow-[0_14px_34px_rgba(158,123,30,0.2)] cursor-pointer object-cover border border-white/85" style="transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);" src="" onclick="openFullscreenModal()">
+                <video id="result-video" controls playsinline class="w-full rounded-[24px] mb-5 shadow-[0_14px_34px_rgba(158,123,30,0.2)] border border-white/85" style="display: none;"></video>
                 <div id="badge-4k-res" class="badge-4k" style="display:none;">4K</div>
             </div>
             
-            <button class="secondary-btn frosted-glass glass-edge-rim glass-specular" id="btn-upscale" onclick="generateImage(true)">
-                <video autoplay loop muted playsinline src="token.webm" style="width: 16px; height: 16px;"></video> Преобразовать в 4K (3 токена)
+            <button class="secondary-btn liquid-glass glass-edge-rim glass-specular" id="btn-upscale" onclick="generateImage(true)">
+                <div class="token-tgs-box" style="width: 18px; height: 18px;">
+                    <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 18px; height: 18px;"></tgs-player>
+                </div>
+                <span>Преобразовать в 4K (3 токена)</span>
             </button>
-            <button class="secondary-btn frosted-glass glass-edge-rim glass-specular" onclick="sendToChat()">
+            <button class="secondary-btn liquid-glass glass-edge-rim glass-specular" onclick="sendToChat()">
                 📥 Скачать файлом в бот
             </button>
-            <button class="secondary-btn frosted-glass glass-edge-rim glass-specular" id="btn-retry-gen" onclick="generateImage(false)">
+            <button class="secondary-btn liquid-glass glass-edge-rim glass-specular" id="btn-retry-gen" onclick="generateImage(false)">
                 🔄 Попробовать ещё раз
             </button>
 
-            <div id="result-prompt-box" class="glass-card frosted-glass glass-edge-rim text-left mt-2 relative">
-                <div class="text-[10px] text-[#8D651E] font-bold mb-1 uppercase tracking-wider">Ваш промпт</div>
+            <div id="result-prompt-box" class="glass-card liquid-glass-card glass-edge-rim text-left mt-2 relative">
+                <div class="text-[10px] text-[#8A621B] font-bold mb-1 uppercase tracking-wider">Ваш промпт</div>
                 <div id="result-prompt-text" class="pr-12"></div>
-                <div class="absolute top-4 right-4 icon-btn clear-glass" style="width: 36px; height: 36px;" onclick="copyPrompt()">
-                    <svg style="width: 16px; height: 16px; stroke: #261D13;" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                <div class="absolute top-4 right-4 icon-btn liquid-glass" style="width: 36px; height: 36px;" onclick="copyPrompt()">
+                    <svg style="width: 16px; height: 16px; stroke: #251C12;" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                 </div>
             </div>
         </div>
@@ -1014,15 +1121,17 @@
     <div id="screen-history" class="screen">
         <div class="header">
             <div class="top-bar" style="justify-content: flex-start; gap: 16px;">
-                <div class="icon-btn clear-glass glass-edge-rim" onclick="switchScreen('screen-create')">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div class="icon-btn liquid-glass glass-edge-rim" onclick="switchScreen('screen-create')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div class="font-extrabold text-lg text-[#261D13]">История</div>
+                <div class="font-extrabold text-lg text-[#251C12]">История</div>
                 <div class="header-right">
-                    <div class="balance-badge clear-glass glass-edge-rim" onclick="openTopupScreen('screen-history')">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
+                    <div class="balance-badge liquid-glass glass-edge-rim" onclick="openTopupScreen('screen-history')">
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
                         <span id="token-balance-hist">--</span>
-                        <span style="color: #8D651E; font-weight: 800; margin-left: 2px;">+</span>
+                        <span style="color: #8A621B; font-weight: 800; margin-left: 2px;">+</span>
                     </div>
                 </div>
             </div>
@@ -1034,65 +1143,69 @@
     <div id="screen-profile" class="screen">
         <div class="header">
             <div class="top-bar" style="justify-content: flex-start; gap: 16px;">
-                <div class="icon-btn clear-glass glass-edge-rim" onclick="goBackFromProfile()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div class="icon-btn liquid-glass glass-edge-rim" onclick="goBackFromProfile()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div class="font-extrabold text-lg text-[#261D13]">Мой профиль</div>
+                <div class="font-extrabold text-lg text-[#251C12]">Мой профиль</div>
             </div>
         </div>
 
         <div class="content-area">
-            <div class="glass-card frosted-glass glass-edge-rim glass-specular flex items-center gap-4">
+            <div class="glass-card liquid-glass-card glass-edge-rim glass-specular flex items-center gap-4">
                 <div class="profile-avatar" id="profile-avatar-box">
                     <span id="profile-avatar-letter">U</span>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <div class="text-lg font-extrabold text-[#261D13] truncate" id="profile-name">Загрузка...</div>
-                    <div class="text-xs text-[#766B5E] truncate mt-0.5 font-medium" id="profile-username">@username</div>
+                    <div class="text-lg font-extrabold text-[#251C12] truncate" id="profile-name">Загрузка...</div>
+                    <div class="text-xs text-[#786D60] truncate mt-0.5 font-medium" id="profile-username">@username</div>
                 </div>
             </div>
 
-            <div class="glass-card frosted-glass glass-edge-rim glass-specular">
-                <div class="text-xs font-bold text-[#8D651E] uppercase tracking-wider mb-1.5">Ваш Telegram ID</div>
+            <div class="glass-card liquid-glass-card glass-edge-rim glass-specular">
+                <div class="text-xs font-bold text-[#8A621B] uppercase tracking-wider mb-1.5">Ваш Telegram ID</div>
                 <div class="id-rectangle mb-2.5">
-                    <div class="font-mono text-base font-extrabold text-[#261D13] tracking-wide" id="profile-id-value">--------</div>
+                    <div class="font-mono text-base font-extrabold text-[#251C12] tracking-wide" id="profile-id-value">--------</div>
                     <button onclick="copyUserId()" class="copy-icon-btn" title="Скопировать ID">
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8D651E" stroke-width="2.2">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8A621B" stroke-width="2.2">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
                     </button>
                 </div>
-                <div class="text-[11px] text-[#766B5E] leading-relaxed">
+                <div class="text-[11px] text-[#786D60] leading-relaxed">
                     Для пополнения баланса банковской картой или через СБП на сайте вам понадобится ваш ID — скопируйте его одним нажатием.
                 </div>
             </div>
 
-            <div class="glass-card frosted-glass glass-edge-rim glass-specular space-y-3">
+            <div class="glass-card liquid-glass-card glass-edge-rim glass-specular space-y-3">
                 <div class="flex justify-between items-center pb-2.5 border-b border-[#D4AF37]/25">
-                    <span class="text-sm text-[#766B5E] font-medium">Доступные токены</span>
-                    <span class="text-base font-extrabold text-[#261D13] flex items-center gap-1.5">
-                        <video autoplay loop muted playsinline src="token.webm" class="token-icon-webm"></video>
+                    <span class="text-sm text-[#786D60] font-medium">Доступные токены</span>
+                    <span class="text-base font-extrabold text-[#251C12] flex items-center gap-1.5">
+                        <div class="token-tgs-box">
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                        </div>
                         <span id="profile-tokens">--</span>
                     </span>
                 </div>
                 <div class="flex justify-between items-center pb-2.5 border-b border-[#D4AF37]/25">
-                    <span class="text-sm text-[#766B5E] font-medium">Последний купленный пакет</span>
-                    <span class="text-sm font-bold text-[#261D13]" id="profile-last-pack">Нет</span>
+                    <span class="text-sm text-[#786D60] font-medium">Последний купленный пакет</span>
+                    <span class="text-sm font-bold text-[#251C12]" id="profile-last-pack">Нет</span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-sm text-[#766B5E] font-medium">Приглашено друзей</span>
-                    <span class="text-sm font-extrabold text-[#8D651E]" id="profile-referrals">0</span>
+                    <span class="text-sm text-[#786D60] font-medium">Приглашено друзей</span>
+                    <span class="text-sm font-extrabold text-[#8A621B]" id="profile-referrals">0</span>
                 </div>
             </div>
 
             <button class="main-btn glass-specular mt-1" onclick="openTopupScreen('screen-profile')">
-                <video autoplay loop muted playsinline src="token.webm" style="width: 20px; height: 20px;"></video>
+                <div class="token-tgs-box">
+                    <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 20px; height: 20px;"></tgs-player>
+                </div>
                 <span>Пополнить баланс</span>
             </button>
 
-            <button class="secondary-btn frosted-glass glass-edge-rim glass-specular" onclick="inviteFriend()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D651E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <button class="secondary-btn liquid-glass glass-edge-rim glass-specular" onclick="inviteFriend()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A621B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                     <circle cx="8.5" cy="7" r="4"></circle>
                     <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -1107,30 +1220,32 @@
     <div id="screen-topup" class="screen">
         <div class="header">
             <div class="top-bar" style="justify-content: flex-start; gap: 16px;">
-                <div class="icon-btn clear-glass glass-edge-rim" onclick="goBackFromTopup()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <div class="icon-btn liquid-glass glass-edge-rim" onclick="goBackFromTopup()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div class="font-extrabold text-lg text-[#261D13]">Пополнение баланса</div>
+                <div class="font-extrabold text-lg text-[#251C12]">Пополнение баланса</div>
             </div>
         </div>
 
         <div class="content-area">
-            <div class="glass-card frosted-glass glass-edge-rim glass-specular text-center py-6 relative overflow-hidden">
+            <div class="glass-card liquid-glass-card glass-edge-rim glass-specular text-center py-6 relative overflow-hidden">
                 <div style="position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(212, 175, 55, 0.24), transparent 70%); pointer-events: none;"></div>
-                <div class="text-xs text-[#766B5E] uppercase tracking-wider font-bold mb-2">Ваш доступный баланс</div>
-                <div class="flex items-center justify-center gap-2.5 text-3xl font-extrabold text-[#261D13]">
-                    <video autoplay loop muted playsinline src="token.webm" style="width: 30px; height: 30px;"></video>
+                <div class="text-xs text-[#786D60] uppercase tracking-wider font-bold mb-2">Ваш доступный баланс</div>
+                <div class="flex items-center justify-center gap-2.5 text-3xl font-extrabold text-[#251C12]">
+                    <div class="token-tgs-box" style="width: 30px; height: 30px;">
+                        <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 30px; height: 30px;"></tgs-player>
+                    </div>
                     <span id="topup-balance-val">--</span>
                 </div>
-                <div class="text-xs text-[#766B5E] mt-2 font-medium">Фото — от 1 токена • Видео — от 3 токенов</div>
+                <div class="text-xs text-[#786D60] mt-2 font-medium">Фото — от 1 токена • Видео — от 3 токенов</div>
             </div>
 
-            <div class="glass-card frosted-glass glass-edge-rim glass-specular">
-                <div class="text-xs text-[#766B5E] font-medium mb-2">Ваш ID для пополнения на сайте:</div>
+            <div class="glass-card liquid-glass-card glass-edge-rim glass-specular">
+                <div class="text-xs text-[#786D60] font-medium mb-2">Ваш ID для пополнения на сайте:</div>
                 <div class="id-rectangle">
-                    <span class="font-mono text-base font-extrabold text-[#261D13] tracking-wide" id="topup-id-display">--------</span>
+                    <span class="font-mono text-base font-extrabold text-[#251C12] tracking-wide" id="topup-id-display">--------</span>
                     <button onclick="copyUserId()" class="copy-icon-btn" title="Скопировать ID">
-                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8D651E" stroke-width="2.2">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8A621B" stroke-width="2.2">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
@@ -1138,19 +1253,19 @@
                 </div>
             </div>
 
-            <div class="text-xs font-bold text-[#766B5E] uppercase tracking-wider mb-3 mt-1 px-1">Выберите способ оплаты</div>
+            <div class="text-xs font-bold text-[#786D60] uppercase tracking-wider mb-3 mt-1 px-1">Выберите способ оплаты</div>
 
-            <button id="pay-btn-card" class="pay-option-btn frosted-glass glass-edge-rim glass-specular" onclick="selectPayMethod('card', this)">
+            <button id="pay-btn-card" class="pay-option-btn liquid-glass glass-edge-rim glass-specular" onclick="selectPayMethod('card', this)">
                 <img src="/sbp.png" alt="СБП" class="pay-method-icon" onerror="this.style.display='none'">
                 <span>Оплатить картой / СБП</span>
             </button>
 
-            <button id="pay-btn-stars" class="pay-option-btn frosted-glass glass-edge-rim glass-specular" onclick="selectPayMethod('stars', this)">
+            <button id="pay-btn-stars" class="pay-option-btn liquid-glass glass-edge-rim glass-specular" onclick="selectPayMethod('stars', this)">
                 <img src="/stars.png" alt="Stars" class="pay-method-icon" onerror="this.style.display='none'">
                 <span>Оплатить звёздами Telegram</span>
             </button>
 
-            <button id="pay-btn-crypto" class="pay-option-btn frosted-glass glass-edge-rim glass-specular" onclick="selectPayMethod('crypto', this)">
+            <button id="pay-btn-crypto" class="pay-option-btn liquid-glass glass-edge-rim glass-specular" onclick="selectPayMethod('crypto', this)">
                 <img src="/cb.png" alt="Crypto" class="pay-method-icon" onerror="this.style.display='none'">
                 <span>Оплатить криптовалютой</span>
             </button>
@@ -1160,11 +1275,11 @@
     <!-- ПОЛНОЭКРАННАЯ МОДАЛКА С ЗУМОМ -->
     <div id="image-modal">
         <div class="modal-header">
-            <div class="icon-btn clear-glass" onclick="closeFullscreenModal()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <div class="icon-btn liquid-glass" onclick="closeFullscreenModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </div>
-            <div class="icon-btn clear-glass" onclick="sendToChatFromModal()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#261D13" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div class="icon-btn liquid-glass" onclick="sendToChatFromModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#251C12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </div>
         </div>
         <div class="zoom-container" id="zoom-area">
@@ -1174,7 +1289,7 @@
 
     <script>
         /* ==============================================================
-           1. ЛЁГКАЯ ЗОЛОТАЯ ПЫЛЬ НА CANVAS (ОПТИМИЗИРОВАННАЯ, 30 FPS / 26 ЧАСТИЦ)
+           1. ЛЁГКАЯ ЗОЛОТАЯ ПЫЛЬ НА CANVAS (~30 FPS, 26 ЧАСТИЦ)
            ============================================================== */
         (function initLightweightDust() {
             const canvas = document.getElementById('dust-canvas');
@@ -1208,7 +1323,7 @@
             let lastTime = 0;
             function render(now) {
                 requestAnimationFrame(render);
-                if (now - lastTime < 32) return; // ~30 FPS, не греет телефон
+                if (now - lastTime < 32) return;
                 lastTime = now;
 
                 const cw = window.innerWidth;
@@ -1227,7 +1342,7 @@
 
                     const px = p.x * cw;
                     const py = p.y * ch;
-                    const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(p.phase));
+                    const alpha = 0.24 + 0.5 * (0.5 + 0.5 * Math.sin(p.phase));
 
                     ctx.fillStyle = `rgba(212, 175, 55, ${alpha})`;
                     ctx.beginPath();
@@ -1248,8 +1363,8 @@
            ============================================================== */
         (function initGlassGyroReflection() {
             const root = document.documentElement;
-            let targetX = 28, targetY = 12, targetAngle = 132;
-            let curX = 28, curY = 12, curAngle = 132;
+            let targetX = 26, targetY = 14, targetAngle = 130;
+            let curX = 26, curY = 14, curAngle = 130;
             let ticking = false;
 
             function updateCssVars() {
@@ -1276,7 +1391,6 @@
                 }
             }
 
-            // Гироскоп / акселерометр (iOS / Android)
             function attachOrientation() {
                 window.addEventListener('deviceorientation', (e) => {
                     if (e.gamma === null || e.beta === null) return;
@@ -1296,19 +1410,14 @@
                 attachOrientation();
             }
 
-            // Реакция на свайп/касание и курсор (fallback для десктопа и iOS без разрешения)
             window.addEventListener('touchmove', (e) => {
                 if (e.touches && e.touches[0]) {
-                    const nx = (e.touches[0].clientX / window.innerWidth) * 100;
-                    const ny = (e.touches[0].clientY / window.innerHeight) * 100;
-                    scheduleUpdate(nx, ny);
+                    scheduleUpdate((e.touches[0].clientX / window.innerWidth) * 100, (e.touches[0].clientY / window.innerHeight) * 100);
                 }
             }, { passive: true });
 
             window.addEventListener('pointermove', (e) => {
-                const nx = (e.clientX / window.innerWidth) * 100;
-                const ny = (e.clientY / window.innerHeight) * 100;
-                scheduleUpdate(nx, ny);
+                scheduleUpdate((e.clientX / window.innerWidth) * 100, (e.clientY / window.innerHeight) * 100);
             }, { passive: true });
         })();
 
@@ -1504,7 +1613,7 @@
 
         async function loadTemplatesList(autoSelectTplId = null) {
             const container = document.getElementById('templates-container');
-            container.innerHTML = '<div class="text-center text-[#766B5E] text-xs py-10">Загрузка шаблонов...</div>';
+            container.innerHTML = '<div class="text-center text-[#786D60] text-xs py-10">Загрузка шаблонов...</div>';
             try {
                 const res = await fetch(`${API_URL}/api/templates?media_type=${currentMediaMode}`, { headers: getAuthHeaders() });
                 const data = await res.json();
@@ -1520,14 +1629,14 @@
                 }
 
                 if (list.length === 0) {
-                    container.innerHTML = `<div class="text-center text-[#766B5E] text-xs py-12">В разделе «${currentMediaMode === 'video' ? 'Видео' : 'Фото'}» пока нет шаблонов</div>`;
+                    container.innerHTML = `<div class="text-center text-[#786D60] text-xs py-12">В разделе «${currentMediaMode === 'video' ? 'Видео' : 'Фото'}» пока нет шаблонов</div>`;
                     return;
                 }
 
                 container.innerHTML = '';
                 list.forEach(tpl => {
                     const card = document.createElement('div');
-                    card.className = 'tpl-card frosted-glass glass-edge-rim glass-specular';
+                    card.className = 'tpl-card liquid-glass-card glass-edge-rim glass-specular';
                     card.onclick = () => openTemplateDetail(tpl);
                     card.innerHTML = `
                         <img src="${tpl.image_url}" class="tpl-avatar" alt="${tpl.name}" onerror="this.src='${API_URL}/backai.jpg'">
@@ -1535,9 +1644,9 @@
                             <div class="tpl-title">${tpl.name}</div>
                             <div class="tpl-desc">${tpl.description || ''}</div>
                         </div>
-                        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full clear-glass text-xs font-extrabold text-[#8D651E] flex-shrink-0">
+                        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full liquid-glass text-xs font-extrabold text-[#8A621B] flex-shrink-0">
                             <span>${tpl.price}</span>
-                            <video autoplay loop muted playsinline src="token.webm" style="width: 14px; height: 14px;"></video>
+                            <tgs-player autoplay loop mode="normal" src="token.tgs" style="width: 14px; height: 14px;"></tgs-player>
                         </div>
                     `;
                     container.appendChild(card);
@@ -2131,15 +2240,15 @@
                 return;
             }
             const list = document.getElementById('history-list');
-            list.innerHTML = '<div class="text-center text-[#766B5E] mt-10 text-xs">Загрузка...</div>';
+            list.innerHTML = '<div class="text-center text-[#786D60] mt-10 text-xs">Загрузка...</div>';
             try {
                 const res = await fetch(`${API_URL}/api/history?user_id=${userId}`, { headers: getAuthHeaders() });
                 const data = await res.json();
-                if(data.history.length === 0) { list.innerHTML = '<div class="text-center text-[#766B5E] mt-10 text-xs">История пуста</div>'; return; }
+                if(data.history.length === 0) { list.innerHTML = '<div class="text-center text-[#786D60] mt-10 text-xs">История пуста</div>'; return; }
                 list.innerHTML = '';
                 data.history.forEach(item => {
                     const el = document.createElement('div');
-                    el.className = 'history-item frosted-glass glass-edge-rim cursor-pointer';
+                    el.className = 'history-item liquid-glass-card glass-edge-rim cursor-pointer';
                     const isVid = item.media_type === 'video';
                     el.onclick = () => {
                         currentResultUrl = item.image_url;
@@ -2188,9 +2297,9 @@
                             ${badge}
                         </div>
                         <div class="history-info">
-                            <div class="text-[10px] text-[#8D651E] font-bold mb-1">${isVid ? 'ВИДЕО' : 'ФОТО'} • ${item.format.toUpperCase()}</div>
+                            <div class="text-[10px] text-[#8A621B] font-bold mb-1">${isVid ? 'ВИДЕО' : 'ФОТО'} • ${item.format.toUpperCase()}</div>
                             <div class="history-prompt">${displayPrompt}</div>
-                            <div class="text-[10px] text-[#766B5E] mt-1">${item.date}</div>
+                            <div class="text-[10px] text-[#786D60] mt-1">${item.date}</div>
                         </div>`;
                     list.appendChild(el);
                 });
